@@ -37,6 +37,11 @@ module.exports = {
             return;
         }
 
+        if (arena.state === 'finished') {
+            arenaManager.SetState('initialisation');
+            arena = arenaManager.GetArena();
+        }
+
         const fighterHolder = barrack.GetFighterHolder();
         let fightersIds;
         if (arena.state === 'initialisation') {
@@ -157,7 +162,7 @@ module.exports = {
                         arenaManager.SetState('finished');
                         const currentTime = new Date();
                         arenaManager.SaveArena(`${currentTime.toLocaleDateString('fr-FR').replaceAll('/', '-')}_currentArena`);
-                        arenaManager.ResetArena();
+                        arenaManager.SaveArena('currentArena');
                         return;
                     }
                 }

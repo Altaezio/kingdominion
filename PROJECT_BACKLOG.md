@@ -1,6 +1,4 @@
 # TODOs:
-- make it so combat logic fetches fighters only from the arena ones
-- do not create a new empty map at the end of a fight 
 - have the runGame parameters of the current map be saved so it can be used by the resume
 - getFighterInfo's in-combat default value should be if a combat is running or not
 - 3 level of details (résumé < important < detail) résumé being saved for the résumé (only death for now ?), important being sent during the combat, but only for big events (hit and death ?), detail being every event
@@ -28,6 +26,8 @@
 - attack d'opportunité
 
 ## Done
+- do not create a new empty map at the end of a fight
+- make it so combat logic fetches fighters only from the arena ones
 - have the turn delay to be 30 mins (keep the current action delay)
 - start at 9 and not 8
 - have the run command telling you that a game is already running
