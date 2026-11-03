@@ -356,8 +356,8 @@ module.exports = {
         const barrack = require('../fighters/barracks.js');
         const arena = this.GetArena();
         let visu = '';
-        for (let y = 0; y < arena.height + 1; y++) {
-            for (let x = 0; x < arena.width + 1; x++) {
+        for (let y = arena.height - 1; y >= 0; y--) {
+            for (let x = 0; x < arena.width; x++) {
                 const positionStr = `${x};${y}`;
                 if (arena.map.hasOwnProperty(positionStr)) {
                     const fighterId = arena.map[positionStr][0];

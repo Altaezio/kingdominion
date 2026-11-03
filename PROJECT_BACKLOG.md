@@ -1,5 +1,4 @@
 # TODOs:
-- solve the north being down issue (just swap north and south names ? or swap order of drawing)
 - have a system to run locally a fight without Discord to test basic commands and stuff (integration testing) (paving for continuous testing fight to catch bugs and wrong behaviour)
 - go through current tests to find edge cases
 - do not ask for moving instruction when you already have any action
@@ -25,6 +24,7 @@
 - attack d'opportunité
 
 ## Done
+- solve the north being down issue by drawing the map from north to south
 - automaticaly detect who's interacting and give their fighter first in the list of suggested fighters
 - 3 level of details (résumé < important < detail) résumé being saved for the résumé (only death for now ?), important being sent during the combat, but only for big events (hit and death ?), detail being every event
 - getFighterInfo's in-combat default value should be if a combat is running or not
