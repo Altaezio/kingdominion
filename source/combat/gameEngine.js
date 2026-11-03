@@ -1,6 +1,6 @@
 const guildData = require('../persistence/guildData.js');
 const { sleep, ShuffleInPlace } = require('../../utils.js');
-const { GetLogDescriptor } = require('./logTexts.js');
+const { GetCombatReport, GetLogDescriptor } = require('./logTexts.js');
 
 function logText(key, values = {}) {
     return GetLogDescriptor(key, values);
@@ -171,8 +171,14 @@ module.exports = {
                             const winningTeamId = Object.keys(fightersPerTeam)[0];
                             if (runOptions.persistFighterStats)
                                 barrack.RecordMatchResult(Object.keys(arena.fighterData), Number(winningTeamId));
+                            const winningFighters = Object.values(fighterHolder.allFighters)
+                                .filter(fighter =>
+                                    arena.fighterData[fighter.id] &&
+                                    !arena.fighterData[fighter.id].isOutOfCombat &&
+                                    fighter.currentTeamId === Number(winningTeamId),
+                                );
                             // WINNER
-                            if (fightersPerTeam[0] == 1) {
+                            if (winningFighters.length === 1) {
                                 msg = logText('winner', { fighter: barrack.GetFighterFullName(fighterAlive) });
                             }
                             else {
@@ -188,6 +194,32 @@ module.exports = {
                         const currentTime = new Date();
                         arenaManager.SaveArena(`${currentTime.toLocaleDateString('fr-FR').replaceAll('/', '-')}_currentArena`);
                         arenaManager.SaveArena('currentArena');
+                        const getName = fighterId => {
+                            const fighter = fighterHolder.allFighters[fighterId];
+                            return fighter ? barrack.GetFighterFullName(fighter) : undefined;
+                        };
+                        const deaths = (arena.summaryLog ?? []).map(death => ({
+                            fighter: getName(death.fighterId) ?? String(death.fighterId),
+                            killer: death.killerId === undefined || death.killerId === death.fighterId
+                                ? undefined
+                                : getName(death.killerId) ?? String(death.killerId),
+                            turn: death.turn,
+                        }));
+                        const winners = nTeams === 1
+                            ? Object.values(fighterHolder.allFighters)
+                                .filter(fighter =>
+                                    arena.fighterData[fighter.id] &&
+                                    !arena.fighterData[fighter.id].isOutOfCombat &&
+                                    fighter.currentTeamId === Number(Object.keys(fightersPerTeam)[0]),
+                                )
+                                .map(fighter => barrack.GetFighterFullName(fighter))
+                            : [];
+                        await output.log(GetCombatReport({
+                            deaths,
+                            winners,
+                            turns: Math.max(0, arena.turn.number - 1),
+                        }), { channelLevel: 'summary' });
+                        arenaManager.SaveArena('currentArena');
                         return;
                     }
                 }
@@ -198,6 +230,10 @@ module.exports = {
             }
             catch (error) {
                 console.log('Error : ', error);
+                if (arena.state === 'finished') {
+                    await output.sendError(`Combat finished, but the final report could not be sent:\n\`\`\`${error}\`\`\``);
+                    return;
+                }
                 await output.sendError(`Error while running game :\n\`\`\`${error}\`\`\`\nPile d'évènement vidée, combat mis en pause. \`/stop\` pour arrêter ce combat`);
                 arena.paused = true;
                 try {
@@ -246,7 +282,7 @@ module.exports = {
 
         // Tell beginning of combat or turn
         if (turnObject.number === 0) {
-            await output.log(logText('combatBeginning'), { useConsole: true });
+            await output.log(logText('combatBeginning'), { useConsole: true, channelLevel: 'detail' });
             const beginningOfCombatEvent = {
                 id: 'beginningOfCombat'
             };
@@ -255,11 +291,11 @@ module.exports = {
             turnObject.number++;
         }
 
-        await output.log(logText('turn', { number: turnObject.number }), { useConsole: true });
+        await output.log(logText('turn', { number: turnObject.number }), { useConsole: true, channelLevel: 'detail' });
 
-        await output.log(logText('turnOrder', { order: fighterOrderTxt }), { useConsole: true });
+        await output.log(logText('turnOrder', { order: fighterOrderTxt }), { useConsole: true, channelLevel: 'detail' });
 
-        await output.log(logText('beginningOfTurn'), { useConsole: true, sendToChannel: false });
+        await output.log(logText('beginningOfTurn'), { useConsole: true, sendToChannel: false, channelLevel: 'detail' });
         const beginningOfTurnEvent = {
             id: 'beginningOfTurn'
         }
@@ -287,7 +323,7 @@ module.exports = {
             });
             await this.ResolveEventStack(eventStack, turnObject.turnOrder, i, output);
 
-            await output.log(logText('action', { fighter: barrack.GetFighterFullName(fighter) }), { useConsole: true });
+            await output.log(logText('action', { fighter: barrack.GetFighterFullName(fighter) }), { useConsole: true, channelLevel: 'detail' });
 
             // Gather what info they want
             console.log('Gather wanted info');
@@ -382,7 +418,7 @@ module.exports = {
             await this.ResolveEventStack(eventStack, turnObject.turnOrder, i, output);
 
             // End state visualisation
-            await output.log(logText('afterAction', { fighter: barrack.GetFighterFullName(fighter), map: arenaManager.GetMapVisualisation() }));
+            await output.log(logText('afterAction', { fighter: barrack.GetFighterFullName(fighter), map: arenaManager.GetMapVisualisation() }), { channelLevel: 'detail' });
             await sleep(actionDelaySeconds);
         }
         turnObject.number++;
@@ -442,9 +478,26 @@ module.exports = {
             }
 
             if (event.timing === 'during') {
-                const text = eventTextConstructor.GetEventText(event, locale, 'detailed');
-                if (text && text.length > 0) {
-                    await output.log(text, { useConsole: true });
+                const isDeath = event.id === 'outOfCombat';
+                if (isDeath) {
+                    event.targets.forEach(fighterId => {
+                        arenaManager.AppendSummaryEntry({
+                            fighterId,
+                            killerId: event.author,
+                        }, arena.turn.number);
+                    });
+                }
+
+                const isImportantEvent = isDeath ||
+                    (event.id === 'sendDamage' && event.isMissed !== true);
+                const detailedText = eventTextConstructor.GetEventText(event, locale, 'detailed');
+                if (detailedText)
+                    await output.log(detailedText, { useConsole: true, channelLevel: 'detail' });
+
+                if (isImportantEvent) {
+                    const importantText = eventTextConstructor.GetEventText(event, locale, 'short');
+                    if (importantText)
+                        await output.log(importantText, { useConsole: true, channelLevel: 'important' });
                 }
             }
 

@@ -43,11 +43,22 @@ module.exports = {
 		if (schedule.scheduledJobs[runningGameJobName])
 			return false;
 
-		const combatChannel = client.channels.cache.get(settings.detailedLogsChannelId ?? defaultChannelId);
+		const getCombatChannel = (settingName) => {
+			const channelId = settings[settingName] ?? defaultChannelId;
+			const channel = client.channels.cache.get(channelId);
+			if (!channel)
+				throw new Error(`Combat log channel '${channelId}' (${settingName}) is unavailable`);
+			return channel;
+		};
+		const combatChannels = {
+			detail: getCombatChannel('detailedLogsChannelId'),
+			important: getCombatChannel('importantLogsChannelId'),
+			summary: getCombatChannel('reportChannelId'),
+		};
 		const surveyChannelId = settings.surveyChannelId ?? defaultChannelId;
 
 		schedule.scheduleJob(runningGameJobName, '0 9 * * 1-5', async () => {
-			await guildData.run(guildId, () => discordGameAdapter.RunCombat(combatChannel, undefined, {
+			await guildData.run(guildId, () => discordGameAdapter.RunCombat(combatChannels, undefined, {
 				turnDelaySeconds: 30 * 60,
 				actionDelaySeconds: 30,
 			}));

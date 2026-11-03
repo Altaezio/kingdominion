@@ -61,7 +61,8 @@ These deployment modes replace the command set in their target scope and clear c
 
 Guild data is stored separately under `data/guilds/<guildId>/`, including fighters, users, arena state, survey state, and settings. The directory is ignored by Git and initialized the first time the bot handles an interaction in a guild.
 
-Guild-specific settings belong in `data/guilds/<guildId>/settings.json`. Set `detailedLogsChannelId` to choose the combat log channel and `surveyChannelId` to choose the survey channel. If either is unset, the bot uses the channel where `/run`, `/survey`, `/pause`, or `/test-combat` was invoked.
+Guild-specific settings belong in `data/guilds/<guildId>/settings.json`. Set `detailedLogsChannelId` for all detailed combat events, `importantLogsChannelId` for successful attacks and deaths, `reportChannelId` for the final combat report, and `surveyChannelId` for surveys. Unset combat log channel IDs fall back to the channel where `/run`, `/pause`, or `/test-combat` was invoked; an unset `surveyChannelId` falls back to the channel where `/run` was invoked.
+The final report lists each death with its turn and killer, followed by the winner (or a draw) and the number of turns played.
 
 The `/run` confirmation is posted publicly in the channel where the command was invoked.
 If that guild already has a game schedule, `/run` reports that it is already scheduled without replacing the existing schedule.

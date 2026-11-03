@@ -48,7 +48,7 @@ module.exports = {
                         modifierId: this.id,
                         executor: fighterId,
                         targets: [fighterId],
-                        author: fighterId,
+                        author: event.author,
                         reason: 'notEnoughHealth'
                     };
                     event.consequences.push(lostEvent);

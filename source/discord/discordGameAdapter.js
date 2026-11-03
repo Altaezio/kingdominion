@@ -4,9 +4,20 @@ const gameEngine = require('../combat/gameEngine.js');
 const guildData = require('../persistence/guildData.js');
 const { GetLogText } = require('../combat/logTexts.js');
 
-function createOutput(channel, locale) {
+function createOutput(channels, locale) {
+	const isSingleChannel = typeof channels?.send === 'function';
+	const fallbackChannel = isSingleChannel ? channels : channels?.detail;
+
 	return {
-		async log(message, { useConsole = false, sendToChannel = true, ephemeral = false } = {}) {
+		async log(message, {
+			useConsole = false,
+			sendToChannel = true,
+			ephemeral = false,
+			channelLevel = 'detail',
+		} = {}) {
+			if (!['detail', 'important', 'summary'].includes(channelLevel))
+				throw new RangeError(`Unsupported combat log channel: ${channelLevel}`);
+
 			let localizedMessage;
 			if (typeof message === 'string') {
 				localizedMessage = message;
@@ -25,16 +36,44 @@ function createOutput(channel, locale) {
 			arenaManager.AppendLogEntry(timestampedMessage);
 			if (useConsole)
 				console.log(timestampedMessage);
-			if (sendToChannel && channel) {
-				await channel.send({
+			const targetChannel = isSingleChannel
+				? channels
+				: channels?.[channelLevel] ?? fallbackChannel;
+			if (sendToChannel && targetChannel) {
+				await targetChannel.send({
 					content: localizedMessage,
 					...(ephemeral ? { flags: MessageFlags.Ephemeral } : {}),
 				});
 			}
 		},
 		sendError(message) {
-			return channel.send(message);
+			if (!fallbackChannel)
+				throw new Error('No combat log channel is available for error reporting');
+			return fallbackChannel.send(message);
 		},
+	};
+}
+
+function getCombatChannels(channel, settings) {
+	if (channel && !channel.send && channel.detail)
+		return channel;
+
+	const client = channel?.client;
+	const getChannel = (channelId, fallback, settingName) => {
+		if (!channelId)
+			return fallback;
+		const resolved = client?.channels?.cache?.get(channelId);
+		if (resolved)
+			return resolved;
+		if (!client)
+			return fallback;
+		throw new Error(`Configured ${settingName} channel '${channelId}' is unavailable`);
+	};
+
+	return {
+		detail: getChannel(settings.detailedLogsChannelId, channel, 'detailedLogsChannelId'),
+		important: getChannel(settings.importantLogsChannelId, channel, 'importantLogsChannelId'),
+		summary: getChannel(settings.reportChannelId, channel, 'reportChannelId'),
 	};
 }
 
@@ -42,7 +81,7 @@ module.exports = {
 	CreateOutput: createOutput,
 
 	RunCombat(channel, seed, options) {
-		const { locale } = guildData.getSettings();
-		return gameEngine.RunCombat(createOutput(channel, locale), seed, options);
+		const settings = guildData.getSettings();
+		return gameEngine.RunCombat(createOutput(getCombatChannels(channel, settings), settings.locale), seed, options);
 	},
 };

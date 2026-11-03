@@ -13,6 +13,13 @@ const texts = {
 	winner: { fr: '👑 Bravo à {fighter} pour sa victoire ! 👑', en: '👑 Congratulations to {fighter} for winning! 👑' },
 	teamWinner: { fr: '👑 Bravo à l\'équipe de {fighter} pour sa victoire ! 👑', en: '👑 Congratulations to {fighter}\'s team for winning! 👑' },
 	draw: { fr: 'Bravo à personne pour cette égalité', en: 'Congratulations to nobody for this draw' },
+	reportHeader: { fr: '## Rapport du combat', en: '## Combat report' },
+	reportDeath: { fr: '- {fighter} est mort au tour {turn}, tué par {killer}.', en: '- {fighter} died on turn {turn}, killed by {killer}.' },
+	reportUnknownKiller: { fr: 'une cause inconnue', en: 'an unknown cause' },
+	reportNoDeaths: { fr: 'Aucun combattant n\'est mort.', en: 'No fighters died.' },
+	reportWinner: { fr: 'Vainqueur(s) : {fighters}', en: 'Winner(s): {fighters}' },
+	reportDraw: { fr: 'Le combat s\'est terminé par une égalité.', en: 'The combat ended in a draw.' },
+	reportTurns: { fr: 'Nombre de tours : {turns}', en: 'Turns played: {turns}' },
 };
 
 function GetLogText(key, values = {}) {
@@ -30,4 +37,33 @@ function GetLogDescriptor(key, values = {}) {
 	return { key, values };
 }
 
-module.exports = { GetLogText, GetLogDescriptor };
+function GetCombatReport({ deaths, winners, turns }) {
+	const localized = GetLogText('reportHeader');
+	for (const locale of Object.keys(localized)) {
+		const lines = [localized[locale]];
+		if (deaths.length === 0) {
+			lines.push(GetLogText('reportNoDeaths')[locale]);
+		}
+		else {
+			for (const death of deaths) {
+				lines.push(GetLogText('reportDeath', {
+					fighter: death.fighter,
+					turn: death.turn,
+					killer: death.killer ?? GetLogText('reportUnknownKiller')[locale],
+				})[locale]);
+			}
+		}
+
+		if (winners.length > 0) {
+			lines.push(GetLogText('reportWinner', { fighters: winners.join(', ') })[locale]);
+		}
+		else {
+			lines.push(GetLogText('reportDraw')[locale]);
+		}
+		lines.push(GetLogText('reportTurns', { turns })[locale]);
+		localized[locale] = lines.join('\n');
+	}
+	return localized;
+}
+
+module.exports = { GetLogText, GetLogDescriptor, GetCombatReport };

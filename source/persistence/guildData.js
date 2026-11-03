@@ -19,6 +19,7 @@ function createEmptyArena() {
 		fighterData: {},
 		log: [],
 		eventHistory: [],
+		summaryLog: [],
 	};
 }
 

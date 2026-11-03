@@ -103,7 +103,8 @@ module.exports = {
             map: {},
             fighterData: {},
             log: [],
-            eventHistory: []
+            eventHistory: [],
+            summaryLog: []
         });
         this.SaveArena('currentArena');
     },
@@ -390,5 +391,12 @@ module.exports = {
     AppendLogEntry(entry) {
         const arena = this.GetArena();
         arena.log.push(entry);
+    },
+
+    AppendSummaryEntry(entry, turn) {
+        const arena = this.GetArena();
+        if (!Array.isArray(arena.summaryLog))
+            arena.summaryLog = [];
+        arena.summaryLog.push({ ...entry, turn });
     }
 };
