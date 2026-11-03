@@ -14,7 +14,8 @@ Implement modifiers in the game's registry and event model, preserving the contr
 3. Keep the module in `source/modifiers/<type>/`. Its `id` must match the generated filename and its `type` must match its directory. Do not define `name` or `description` on the module; those belong in `source/modifiers/modifierLocalizations.js`.
 4. Implement only the hooks needed by the behavior: `GatherWantedInfo`, `GatherInfo`, and `ProcessEvent`. Action and move modifiers must implement `GetCommand` and return the expected command or instruction shape; consult same-type examples and shared helpers.
 5. Use `defaultData` for per-fighter modifier state that needs initialization, and avoid mutating shared module-level state. Follow existing tag conventions and validate tags through the modifier manager.
-6. Add focused behavior tests, including edge cases and deterministic random outcomes when applicable. The modifier registry validates IDs, types, tags, and localization.
+6. Before writing tests, identify relevant edge cases—such as missing or invalid targets, boundaries, repeated events, conflicting modifiers, and state reset—and ask the user about any behavior that is unclear. Add focused tests for the agreed behavior, using deterministic random outcomes when applicable. The modifier registry validates IDs, types, tags, and localization.
+
 ## Checks
 
 - The modifier loads through `modifierManager` without duplicate IDs or validation errors.
