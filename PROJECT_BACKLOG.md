@@ -1,5 +1,4 @@
 # TODOs:
-- start at 9 and not 8 
 - have the turn delay to be 30 mins (keep the current action delay)
 - make it so combat logic fetches fighters only from the arena ones
 - do not create a new empty map at the end of a fight 
@@ -30,6 +29,7 @@
 - attack d'opportunité
 
 ## Done
+- start at 9 and not 8
 - have the run command telling you that a game is already running
 - have the scheduler message being public
 - have the join message being public

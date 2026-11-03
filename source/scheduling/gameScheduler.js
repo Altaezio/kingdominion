@@ -46,7 +46,7 @@ module.exports = {
 		const combatChannel = client.channels.cache.get(settings.detailedLogsChannelId ?? defaultChannelId);
 		const surveyChannelId = settings.surveyChannelId ?? defaultChannelId;
 
-		schedule.scheduleJob(runningGameJobName, '0 8 * * 1-5', async () => {
+		schedule.scheduleJob(runningGameJobName, '0 9 * * 1-5', async () => {
 			await guildData.run(guildId, () => discordGameAdapter.RunCombat(combatChannel));
 		});
 

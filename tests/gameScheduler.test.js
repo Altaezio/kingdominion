@@ -27,6 +27,9 @@ test('guild game scheduling does not replace existing game or survey jobs', t =>
 	assert.equal(gameScheduler.ScheduleGuildGame(client, guildId, settings, 'default-channel'), true);
 	const originalJobs = jobNames.map(jobName => schedule.scheduledJobs[jobName]);
 	assert.ok(originalJobs.every(Boolean));
+	const nextGameRun = originalJobs[0].nextInvocation().toDate();
+	assert.equal(nextGameRun.getHours(), 9);
+	assert.equal(nextGameRun.getMinutes(), 0);
 
 	assert.equal(gameScheduler.ScheduleGuildGame(client, guildId, settings, 'another-channel'), false);
 	assert.deepEqual(jobNames.map(jobName => schedule.scheduledJobs[jobName]), originalJobs);
