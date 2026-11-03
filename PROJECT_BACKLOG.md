@@ -1,5 +1,4 @@
 # TODOs:
-- have the join message being public
 - have the scheduler message being public
 - have the run command telling you that a game is already running
 - start at 9 and not 8 
@@ -33,6 +32,7 @@
 - attack d'opportunité
 
 ## Done
+- have the join message being public
 - have access to current fight data
 - have daily combat with a pause in the week-end
 - have combat statistics (win / death / kills etc)

@@ -84,6 +84,13 @@ module.exports = {
             modifierMode,
             modifierChoices,
         });
-        await interaction.followUp({ content: Text(interaction, 'join', 'created', { icon: newFighter.icon, name: newFighter.name }) });
+        const announcement = Text(interaction, 'join', 'created', { icon: newFighter.icon, name: newFighter.name });
+        if (!interaction.channel || typeof interaction.channel.send !== 'function')
+            throw new Error('Cannot announce the new fighter in this channel');
+        await interaction.channel.send({ content: announcement });
+        await interaction.editReply({
+            content: Text(interaction, 'join', 'createdConfirmation'),
+            components: [],
+        });
     },
 };

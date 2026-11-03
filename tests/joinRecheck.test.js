@@ -129,3 +129,67 @@ test('/join rechecks the player fighter limit after catch-up choices', async t =
 	assert.equal(createCount, 0);
 	assert.match(replies.at(-1).content, /reached the limit/i);
 });
+
+test('/join announces a created fighter publicly and keeps its confirmation ephemeral', async t => {
+	const original = {
+		getUser: userHandler.GetLocalUserByDiscordUser,
+		nameIsTaken: barracks.NameIsTaken,
+		getFighters: barracks.GetFightersForUser,
+		createFighter: barracks.CreateFighter,
+		loadModifiers: modifierManager.LoadModifiers,
+		getHistory: modifierPool.GetSurveyHistory,
+		getSettings: guildData.getSettings,
+	};
+	t.after(() => {
+		userHandler.GetLocalUserByDiscordUser = original.getUser;
+		barracks.NameIsTaken = original.nameIsTaken;
+		barracks.GetFightersForUser = original.getFighters;
+		barracks.CreateFighter = original.createFighter;
+		modifierManager.LoadModifiers = original.loadModifiers;
+		modifierPool.GetSurveyHistory = original.getHistory;
+		guildData.getSettings = original.getSettings;
+	});
+
+	const replies = [];
+	const announcements = [];
+	userHandler.GetLocalUserByDiscordUser = () => ({ id: 1 });
+	barracks.NameIsTaken = () => false;
+	barracks.GetFightersForUser = () => [];
+	barracks.CreateFighter = () => ({ icon: '🐉', name: 'New fighter' });
+	modifierManager.LoadModifiers = () => {};
+	modifierPool.GetSurveyHistory = () => [];
+	guildData.getSettings = () => ({ maxFightersPerUser: 1 });
+
+	const interaction = {
+		user: { id: 'discord-user' },
+		locale: 'en-US',
+		options: {
+			getString(name) {
+				return name === 'name' ? 'New fighter' : '🐉';
+			},
+		},
+		channel: {
+			async send(payload) {
+				announcements.push(payload);
+			},
+		},
+		async deferReply(payload) {
+			replies.push({ type: 'defer', ...payload });
+		},
+		async reply(payload) {
+			replies.push(payload);
+		},
+		async editReply(payload) {
+			replies.push({ type: 'edit', ...payload });
+		},
+	};
+
+	await joinCommand.execute(interaction);
+
+	assert.equal(replies[0].type, 'defer');
+	assert.equal(replies[0].flags, require('discord.js').MessageFlags.Ephemeral);
+	assert.match(announcements[0].content, /New fighter/);
+	assert.equal(replies.at(-1).type, 'edit');
+	assert.match(replies.at(-1).content, /announced in this channel/i);
+	assert.deepEqual(replies.at(-1).components, []);
+});

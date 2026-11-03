@@ -43,6 +43,7 @@ const localizations = {
             modeNone: { fr: 'Modificateurs de base uniquement', en: 'Base modifiers only' },
             modeRandom: { fr: 'Choix aléatoire pour chaque sondage', en: 'Random choice for each survey' },
             modeChoose: { fr: 'Choisir un par un', en: 'Choose one by one' },
+            createdConfirmation: { fr: 'Ton combattant a été créé et annoncé dans ce salon.', en: 'Your fighter was created and announced in this channel.' },
             surveyChoicePlaceholder: { fr: 'Choisis le modificateur du sondage {surveyNumber}', en: 'Choose a modifier from survey {surveyNumber}' },
             surveyChoicePrompt: { fr: 'Choisis un modificateur pour le sondage {surveyNumber} sur {surveyCount}.', en: 'Choose a modifier for survey {surveyNumber} of {surveyCount}.' },
             choiceTimedOut: { fr: 'Temps écoulé. Aucun combattant n’a été créé ; relance /join pour réessayer.', en: 'Time expired. No fighter was created; run /join again to try once more.' },
