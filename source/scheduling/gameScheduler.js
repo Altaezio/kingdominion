@@ -39,10 +39,14 @@ async function closeModifierSurvey(client) {
 
 module.exports = {
 	ScheduleGuildGame(client, guildId, settings, defaultChannelId) {
+		const runningGameJobName = `runningGame:${guildId}`;
+		if (schedule.scheduledJobs[runningGameJobName])
+			return false;
+
 		const combatChannel = client.channels.cache.get(settings.detailedLogsChannelId ?? defaultChannelId);
 		const surveyChannelId = settings.surveyChannelId ?? defaultChannelId;
 
-		schedule.scheduleJob(`runningGame:${guildId}`, '0 8 * * 1-5', async () => {
+		schedule.scheduleJob(runningGameJobName, '0 8 * * 1-5', async () => {
 			await guildData.run(guildId, () => discordGameAdapter.RunCombat(combatChannel));
 		});
 
@@ -53,5 +57,6 @@ module.exports = {
 		schedule.scheduleJob(`closeModifierSurvey:${guildId}`, '0 20 * * 0', async () => {
 			await guildData.run(guildId, () => closeModifierSurvey(client));
 		});
+		return true;
 	},
 };

@@ -21,7 +21,10 @@ test('/run schedules the game and sends a public confirmation', async t => {
 	const client = { id: 'client' };
 	guildData.getGuildId = () => 'guild-123';
 	guildData.getSettings = () => settings;
-	gameScheduler.ScheduleGuildGame = (...args) => actions.push({ type: 'schedule', args });
+	gameScheduler.ScheduleGuildGame = (...args) => {
+		actions.push({ type: 'schedule', args });
+		return true;
+	};
 
 	const interaction = {
 		client,
@@ -39,4 +42,36 @@ test('/run schedules the game and sends a public confirmation', async t => {
 	assert.equal(actions[1].type, 'reply');
 	assert.equal(actions[1].payload.content, 'Game scheduled.');
 	assert.equal(Object.hasOwn(actions[1].payload, 'flags'), false);
+});
+
+test('/run reports when the game is already scheduled', async t => {
+	const original = {
+		getGuildId: guildData.getGuildId,
+		getSettings: guildData.getSettings,
+		scheduleGuildGame: gameScheduler.ScheduleGuildGame,
+	};
+	t.after(() => {
+		guildData.getGuildId = original.getGuildId;
+		guildData.getSettings = original.getSettings;
+		gameScheduler.ScheduleGuildGame = original.scheduleGuildGame;
+	});
+
+	guildData.getGuildId = () => 'guild-123';
+	guildData.getSettings = () => ({});
+	gameScheduler.ScheduleGuildGame = () => false;
+
+	const replies = [];
+	const interaction = {
+		client: {},
+		channelId: 'command-channel',
+		locale: 'en-US',
+		async reply(payload) {
+			replies.push(payload);
+		},
+	};
+
+	await runCommand.execute(interaction);
+
+	assert.equal(replies[0].content, 'A game is already scheduled for this server.');
+	assert.equal(Object.hasOwn(replies[0], 'flags'), false);
 });

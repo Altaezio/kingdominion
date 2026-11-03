@@ -9,14 +9,14 @@ module.exports = {
 		.setName('run')
 		.setDescription('Commence les jeux !'),
 	async execute(interaction) {
-		gameScheduler.ScheduleGuildGame(
+		const scheduled = gameScheduler.ScheduleGuildGame(
 			interaction.client,
 			guildData.getGuildId(),
 			guildData.getSettings(),
 			interaction.channelId,
 		);
 		await interaction.reply({
-			content: Text(interaction, 'run', 'scheduling'),
+			content: Text(interaction, 'run', scheduled ? 'scheduling' : 'alreadyScheduled'),
 		});
 	},
 };

@@ -121,6 +121,7 @@ const localizations = {
         description: { fr: 'Commence les jeux', en: 'Starts the games' },
         responses: {
             scheduling: { fr: 'Jeu planifié.', en: 'Game scheduled.' },
+            alreadyScheduled: { fr: 'Un jeu est déjà planifié pour ce serveur.', en: 'A game is already scheduled for this server.' },
         },
     },
     'show-map': {
