@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const arenaManager = require('../source/arenaManager.js');
-const discordGameAdapter = require('../source/discordGameAdapter.js');
-const guildData = require('../source/guildData.js');
+const arenaManager = require('../source/combat/arenaManager.js');
+const discordGameAdapter = require('../source/discord/discordGameAdapter.js');
+const guildData = require('../source/persistence/guildData.js');
 
 test('Discord output localizes, records, and selectively delivers game logs', async t => {
     const guildId = `902${Date.now()}${Math.floor(Math.random() * 1000000)}`;

@@ -1,6 +1,6 @@
 const fs = require('node:fs');
-const guildData = require('./guildData.js');
-const modifierPool = require('./modifierPool.js');
+const guildData = require('../persistence/guildData.js');
+const modifierPool = require('../modifiers/modifierPool.js');
 const loadedFighterHolders = new Map();
 
 function getLoadedFighterHolder() {
@@ -17,7 +17,7 @@ module.exports = {
             icon: icon,
             userLocalId: userLocalId,
             baseModifierIds: modifierPool.GetNewFighterModifierIds(
-                Object.keys(require('./modifierManager.js').GetModifiers()),
+                Object.keys(require('../modifiers/modifierManager.js').GetModifiers()),
                 { mode: modifierMode, choices: modifierChoices }
             ),
             baseModifierData: {},
@@ -28,7 +28,7 @@ module.exports = {
         fighterHolder.allFighters[newFighter.id] = newFighter;
         fighterHolder.nextId++;
 
-        const modifierManager = require(`./modifierManager.js`);
+        const modifierManager = require(`../modifiers/modifierManager.js`);
         const modifiers = modifierManager.GetModifiers();
         newFighter.baseModifierIds.forEach(modId => {
             const mod = modifiers[modId];
@@ -114,7 +114,7 @@ module.exports = {
         if (fighter.baseModifierIds.includes(modifierId))
             return false;
 
-        const modifierManager = require('./modifierManager.js');
+        const modifierManager = require('../modifiers/modifierManager.js');
         const modifier = modifierManager.GetModifier(modifierId);
         if (!modifier)
             return false;

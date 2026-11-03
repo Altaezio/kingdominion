@@ -10,7 +10,7 @@ module.exports = {
                 .setDescription('The command to reload.')
                 .setRequired(true)),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
         const commandName = interaction.options.getString('command', true);
         const command = interaction.client.commands.get(commandName);
 

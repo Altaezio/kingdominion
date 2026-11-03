@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const spinAttack = require('../source/modifier/action/spinAttack.js');
-const simpleAttack = require('../source/modifier/action/simpleAttack.js');
-const bowShoot = require('../source/modifier/action/bowShoot.js');
+const spinAttack = require('../source/modifiers/action/spinAttack.js');
+const simpleAttack = require('../source/modifiers/action/simpleAttack.js');
+const bowShoot = require('../source/modifiers/action/bowShoot.js');
 
 test('single-target actions express their target as a one-element array', () => {
     const arenaManager = {

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const vision = require('../source/modifier/passive/vision.js');
+const vision = require('../source/modifiers/passive/vision.js');
 
 function createContext({ map, fighters, fighterData }) {
     const arena = { map, fighterData };

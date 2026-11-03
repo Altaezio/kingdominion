@@ -2,7 +2,7 @@ const {
     MessageFlags,
     SlashCommandBuilder,
 } = require('discord.js');
-const joinModifierChoices = require('../../source/joinModifierChoices.js');
+const joinModifierChoices = require('../../source/discord/joinModifierChoices.js');
 
 module.exports = {
     category: 'kingdominion',
@@ -24,13 +24,13 @@ module.exports = {
                 .setRequired(true)
         ),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
-        const userHandler = require(`../../source/userHandler.js`);
-        const barracks = require(`../../source/barracks.js`);
-        const modifierManager = require('../../source/modifierManager.js');
-        const modifierPool = require('../../source/modifierPool.js');
-        const guildData = require('../../source/guildData.js');
-        const { GetFirstEmoji } = require('../../source/emojiUtils.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
+        const userHandler = require(`../../source/fighters/userHandler.js`);
+        const barracks = require(`../../source/fighters/barracks.js`);
+        const modifierManager = require('../../source/modifiers/modifierManager.js');
+        const modifierPool = require('../../source/modifiers/modifierPool.js');
+        const guildData = require('../../source/persistence/guildData.js');
+        const { GetFirstEmoji } = require('../../source/discord/emojiUtils.js');
         const { maxFightersPerUser } = guildData.getSettings();
         const fighterName = interaction.options.getString('name').trim();
         const iconOption = interaction.options.getString('icon');

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { ValidateEvent } = require('../source/eventUtils.js');
+const { ValidateEvent } = require('../source/combat/eventUtils.js');
 
 test('event validation requires an id and never treats type as the id', () => {
     assert.throws(

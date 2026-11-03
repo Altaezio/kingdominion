@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const barracks = require('../source/barracks.js');
-const guildData = require('../source/guildData.js');
+const barracks = require('../source/fighters/barracks.js');
+const guildData = require('../source/persistence/guildData.js');
 
 test('retiring a fighter preserves its record and removes it from the active roster', t => {
     const guildId = `902${Date.now()}${Math.floor(Math.random() * 1000000)}`;

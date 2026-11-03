@@ -2,10 +2,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const barracks = require('../source/barracks.js');
-const guildData = require('../source/guildData.js');
-const modifierPool = require('../source/modifierPool.js');
-const modifierManager = require('../source/modifierManager.js');
+const barracks = require('../source/fighters/barracks.js');
+const guildData = require('../source/persistence/guildData.js');
+const modifierPool = require('../source/modifiers/modifierPool.js');
+const modifierManager = require('../source/modifiers/modifierManager.js');
 
 test('survey choices are removed from the pool and used for new fighters', t => {
     const guildId = `903${Date.now()}${Math.floor(Math.random() * 1000000)}`;

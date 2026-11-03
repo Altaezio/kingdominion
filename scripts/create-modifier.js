@@ -10,9 +10,9 @@ function createModifier({ id, type, root = path.resolve(__dirname, '..') }) {
     if (!modifierTypes.includes(type))
         throw new Error(`Modifier type must be one of: ${modifierTypes.join(', ')}`);
 
-    const templatePath = path.join(root, 'source', 'templates', 'modifier.js.template');
-    const localizationPath = path.join(root, 'source', 'modifierLocalizations.js');
-    const modifierPath = path.join(root, 'source', 'modifier', type, `${id}.js`);
+    const templatePath = path.join(root, 'source', 'modifiers', 'templates', 'modifier.js.template');
+    const localizationPath = path.join(root, 'source', 'modifiers', 'modifierLocalizations.js');
+    const modifierPath = path.join(root, 'source', 'modifiers', type, `${id}.js`);
     const testPath = path.join(root, 'tests', `${id}.test.js`);
 
     for (const filePath of [modifierPath, testPath]) {
@@ -48,7 +48,7 @@ function createModifier({ id, type, root = path.resolve(__dirname, '..') }) {
     },`;
     const testSource = `const assert = require('node:assert/strict');
 const test = require('node:test');
-const modifier = require('../source/modifier/${type}/${id}.js');
+const modifier = require('../source/modifiers/${type}/${id}.js');
 
 test('${id} has the expected modifier structure', () => {
     assert.equal(modifier.id, '${id}');

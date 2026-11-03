@@ -9,16 +9,16 @@ const { createModifier } = require('../scripts/create-modifier.js');
 test('modifier generator creates the module, translations, and starter test', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kingdominion-modifier-'));
     const sourceRoot = path.join(root, 'source');
-    fs.mkdirSync(path.join(sourceRoot, 'templates'), { recursive: true });
-    fs.mkdirSync(path.join(sourceRoot, 'modifier', 'action'), { recursive: true });
+    fs.mkdirSync(path.join(sourceRoot, 'modifiers', 'templates'), { recursive: true });
+    fs.mkdirSync(path.join(sourceRoot, 'modifiers', 'action'), { recursive: true });
     fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
     fs.copyFileSync(
-        path.join(__dirname, '..', 'source', 'templates', 'modifier.js.template'),
-        path.join(sourceRoot, 'templates', 'modifier.js.template'),
+        path.join(__dirname, '..', 'source', 'modifiers', 'templates', 'modifier.js.template'),
+        path.join(sourceRoot, 'modifiers', 'templates', 'modifier.js.template'),
     );
     fs.copyFileSync(
-        path.join(__dirname, '..', 'source', 'modifierLocalizations.js'),
-        path.join(sourceRoot, 'modifierLocalizations.js'),
+        path.join(__dirname, '..', 'source', 'modifiers', 'modifierLocalizations.js'),
+        path.join(sourceRoot, 'modifiers', 'modifierLocalizations.js'),
     );
 
     try {

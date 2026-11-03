@@ -6,8 +6,8 @@ const interactionCreate = require('../events/interactionCreate.js');
 const fighterInfo = require('../commands/kingdominion/fighter-info.js');
 const modifierInfo = require('../commands/kingdominion/modifier-info.js');
 const retire = require('../commands/kingdominion/retire.js');
-const barracks = require('../source/barracks.js');
-const guildData = require('../source/guildData.js');
+const barracks = require('../source/fighters/barracks.js');
+const guildData = require('../source/persistence/guildData.js');
 
 test('autocomplete routes to the correct fighter and modifier suggestions', async t => {
     const guildId = `903${Date.now()}${Math.floor(Math.random() * 1000000)}`;

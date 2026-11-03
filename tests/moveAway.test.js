@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const simpleBishopMove = require('../source/modifier/move/simpleBishopMove.js');
-const simpleCrossMove = require('../source/modifier/move/simpleCrossMove.js');
+const simpleBishopMove = require('../source/modifiers/move/simpleBishopMove.js');
+const simpleCrossMove = require('../source/modifiers/move/simpleCrossMove.js');
 
 const fighterPosition = { x: 0, y: 0 };
 const instruction = {

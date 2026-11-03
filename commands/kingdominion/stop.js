@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const schedule = require('node-schedule');
-const guildData = require('../../source/guildData.js');
+const guildData = require('../../source/persistence/guildData.js');
 
 module.exports = {
     category: 'kingdominion',
@@ -13,11 +13,11 @@ module.exports = {
         ),
     async execute(interaction) {
         await interaction.deferReply();
-        const { Text } = require('../../source/commandLocalizations.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
 
         const stopAll = interaction.options.getBoolean('stop-all') ?? false;
 
-        const arenaManager = require('../../source/arenaManager.js');
+        const arenaManager = require('../../source/combat/arenaManager.js');
         const arena = arenaManager.GetArena();
 
         if (!stopAll) {

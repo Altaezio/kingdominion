@@ -1,8 +1,8 @@
 const { MessageFlags } = require('discord.js');
-const arenaManager = require('./arenaManager.js');
-const gameEngine = require('./gameEngine.js');
-const guildData = require('./guildData.js');
-const { GetLogText } = require('./logTexts.js');
+const arenaManager = require('../combat/arenaManager.js');
+const gameEngine = require('../combat/gameEngine.js');
+const guildData = require('../persistence/guildData.js');
+const { GetLogText } = require('../combat/logTexts.js');
 
 function createOutput(channel, locale) {
 	return {

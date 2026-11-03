@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const guildData = require('../source/guildData.js');
-const modifierSurvey = require('../source/modifierSurvey.js');
+const guildData = require('../source/persistence/guildData.js');
+const modifierSurvey = require('../source/modifiers/modifierSurvey.js');
 
 function makeModifierManager() {
 	const modifierIds = ['lanceAttack', 'dodge', 'spinAttack', 'bowShoot', 'dash'];

@@ -4,8 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const fighterHistoryCommand = require('../commands/kingdominion/fighter-history.js');
 const renameCommand = require('../commands/kingdominion/rename.js');
-const barracks = require('../source/barracks.js');
-const guildData = require('../source/guildData.js');
+const barracks = require('../source/fighters/barracks.js');
+const guildData = require('../source/persistence/guildData.js');
 
 test('/rename requires values and autocompletes the current identity for both new fields', () => {
     const options = renameCommand.data.toJSON().options;

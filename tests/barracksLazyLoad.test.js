@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const barracks = require('../source/barracks.js');
-const guildData = require('../source/guildData.js');
+const barracks = require('../source/fighters/barracks.js');
+const guildData = require('../source/persistence/guildData.js');
 
 test('GetFighterHolder lazily loads and caches fighters for the current guild', t => {
     const guildId = `906${Date.now()}${Math.floor(Math.random() * 1000000)}`;

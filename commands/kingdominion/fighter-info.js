@@ -19,12 +19,12 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        const barracks = require(`../../source/barracks.js`);
-        const arenaManager = require('../../source/arenaManager.js');
-        const userHandler = require(`../../source/userHandler.js`);
-        const modifierManager = require(`../../source/modifierManager.js`);
-        const modifierLocalizations = require('../../source/modifierLocalizations.js');
-        const { Text } = require('../../source/commandLocalizations.js');
+        const barracks = require(`../../source/fighters/barracks.js`);
+        const arenaManager = require('../../source/combat/arenaManager.js');
+        const userHandler = require(`../../source/fighters/userHandler.js`);
+        const modifierManager = require(`../../source/modifiers/modifierManager.js`);
+        const modifierLocalizations = require('../../source/modifiers/modifierLocalizations.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
 
         const fighterName = interaction.options.getString('name');
         const fighter = barracks.GetFighterByName(fighterName);
@@ -109,7 +109,7 @@ module.exports = {
         await interaction.editReply({ content: msg });
     },
     async autocomplete(interaction) {
-        const barracks = require('../../source/barracks.js');
+        const barracks = require('../../source/fighters/barracks.js');
         const focusedValue = interaction.options.getFocused().toLocaleLowerCase();
         const fighters = Object.values(barracks.GetFighterHolder().allFighters);
         const choices = fighters

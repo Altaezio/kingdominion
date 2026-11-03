@@ -13,8 +13,8 @@ module.exports = {
                 .setRequired(true)
         ),
     async execute(interaction) {
-        const barracks = require('../../source/barracks.js');
-        const { Text } = require('../../source/commandLocalizations.js');
+        const barracks = require('../../source/fighters/barracks.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
         const fighterName = interaction.options.getString('name').trim();
         const fighter = Object.values(barracks.GetFighterHolder().allFighters)
             .find(candidate => candidate.name === fighterName);
@@ -63,7 +63,7 @@ module.exports = {
         });
     },
     async autocomplete(interaction) {
-        const barracks = require('../../source/barracks.js');
+        const barracks = require('../../source/fighters/barracks.js');
         const focusedValue = interaction.options.getFocused().toLocaleLowerCase();
         const choices = Object.values(barracks.GetFighterHolder().allFighters)
             .filter(fighter => fighter.name.toLocaleLowerCase().includes(focusedValue))

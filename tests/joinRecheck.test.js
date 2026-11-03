@@ -1,12 +1,12 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const joinCommand = require('../commands/kingdominion/join.js');
-const joinModifierChoices = require('../source/joinModifierChoices.js');
-const modifierManager = require('../source/modifierManager.js');
-const modifierPool = require('../source/modifierPool.js');
-const barracks = require('../source/barracks.js');
-const userHandler = require('../source/userHandler.js');
-const guildData = require('../source/guildData.js');
+const joinModifierChoices = require('../source/discord/joinModifierChoices.js');
+const modifierManager = require('../source/modifiers/modifierManager.js');
+const modifierPool = require('../source/modifiers/modifierPool.js');
+const barracks = require('../source/fighters/barracks.js');
+const userHandler = require('../source/fighters/userHandler.js');
+const guildData = require('../source/persistence/guildData.js');
 
 test('/join rechecks fighter name after catch-up choices', async t => {
 	const original = {

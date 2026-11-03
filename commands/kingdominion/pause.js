@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const schedule = require('node-schedule');
-const discordGameAdapter = require('../../source/discordGameAdapter.js');
+const discordGameAdapter = require('../../source/discord/discordGameAdapter.js');
 
 module.exports = {
     category: 'kingdominion',
@@ -13,9 +13,9 @@ module.exports = {
         ),
     async execute(interaction) {
         await interaction.deferReply();
-        const { Text } = require('../../source/commandLocalizations.js');
-        const guildData = require('../../source/guildData.js');
-        const arenaManager = require('../../source/arenaManager.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
+        const guildData = require('../../source/persistence/guildData.js');
+        const arenaManager = require('../../source/combat/arenaManager.js');
         const arena = arenaManager.GetArena();
         const paused = interaction.options.getBoolean('toggle') ?? !arena.paused;
         arena.paused = paused;

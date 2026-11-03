@@ -13,9 +13,9 @@ module.exports = {
                 .setRequired(true)
         ),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
-        const userHandler = require('../../source/userHandler.js');
-        const barracks = require('../../source/barracks.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const barracks = require('../../source/fighters/barracks.js');
         const fighterName = interaction.options.getString('name').trim();
         const user = userHandler.GetLocalUserByDiscordUser(interaction.user);
         const fighter = barracks.GetFightersForUser(user.id)
@@ -36,8 +36,8 @@ module.exports = {
         });
     },
     async autocomplete(interaction) {
-        const userHandler = require('../../source/userHandler.js');
-        const barracks = require('../../source/barracks.js');
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const barracks = require('../../source/fighters/barracks.js');
         const user = userHandler.GetLocalUserByDiscordUser(interaction.user);
         const focusedValue = interaction.options.getFocused().toLocaleLowerCase();
         const choices = barracks.GetFightersForUser(user.id)

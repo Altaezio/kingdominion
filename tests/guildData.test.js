@@ -2,10 +2,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const guildData = require('../source/guildData.js');
-const barracks = require('../source/barracks.js');
-const arenaManager = require('../source/arenaManager.js');
-const userHandler = require('../source/userHandler.js');
+const guildData = require('../source/persistence/guildData.js');
+const barracks = require('../source/fighters/barracks.js');
+const arenaManager = require('../source/combat/arenaManager.js');
+const userHandler = require('../source/fighters/userHandler.js');
 
 test('guild fighter and arena state stays isolated', t => {
     const suffix = `${Date.now()}${Math.floor(Math.random() * 1000000)}`;

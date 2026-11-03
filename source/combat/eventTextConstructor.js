@@ -1,8 +1,8 @@
 
-const barrack = require('../source/barracks.js');
+const barrack = require('../fighters/barracks.js');
 const arena = require('./arenaManager.js');
 const eventTexts = require('./eventTexts.js');
-const modifierLocalizations = require('./modifierLocalizations.js');
+const modifierLocalizations = require('../modifiers/modifierLocalizations.js');
 
 function fighterName(id) {
     return barrack.GetFighterFullNameById(id);

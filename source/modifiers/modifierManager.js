@@ -32,7 +32,7 @@ module.exports = {
     loadedModifiers: undefined,
 
     LoadModifiers() {
-        const modifierDirPath = path.join(__dirname, 'modifier');
+        const modifierDirPath = __dirname;
         const modifierTypes = ['action', 'passive', 'move'];
         const modifiers = [];
         for (const type of modifierTypes) {

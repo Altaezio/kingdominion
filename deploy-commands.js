@@ -2,7 +2,7 @@ const { REST, Routes } = require('discord.js');
 const { clientId, guildId: legacyGuildId, testGuildId, token } = require('./config.json');
 const fs = require('node:fs');
 const path = require('node:path');
-const { ApplyLocalizations } = require('./source/commandLocalizations.js');
+const { ApplyLocalizations } = require('./source/discord/commandLocalizations.js');
 
 const deploymentMode = process.argv[2];
 if (!['--guild', '--global'].includes(deploymentMode) || process.argv.length !== 3) {

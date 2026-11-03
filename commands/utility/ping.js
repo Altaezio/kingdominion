@@ -6,7 +6,7 @@ module.exports = {
         .setName('ping')
         .setDescription('Replies with Pong!'),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
         await interaction.reply({ content: Text(interaction, 'ping', 'pong') });
     },
 };

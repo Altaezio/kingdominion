@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const modifier = require('../source/modifier/move/dash.js');
+const modifier = require('../source/modifiers/move/dash.js');
 
 test('dash has the expected modifier structure and starts ready', () => {
     assert.equal(modifier.id, 'dash');

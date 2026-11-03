@@ -14,10 +14,10 @@ module.exports = {
 	async execute(interaction) {
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-		const modifierManager = require('../../source/modifierManager.js');
-		const tagManager = require('../../source/tagManager.js');
-		const modifierLocalizations = require('../../source/modifierLocalizations.js');
-		const { Text } = require('../../source/commandLocalizations.js');
+		const modifierManager = require('../../source/modifiers/modifierManager.js');
+		const tagManager = require('../../source/modifiers/tagManager.js');
+		const modifierLocalizations = require('../../source/modifiers/modifierLocalizations.js');
+		const { Text } = require('../../source/discord/commandLocalizations.js');
 		const modifierId = interaction.options.getString('modifier');
 		const modifier = modifierManager.GetModifier(modifierId);
 		if (!modifier) {
@@ -40,8 +40,8 @@ module.exports = {
 		await interaction.editReply({ content: description });
 	},
 	async autocomplete(interaction) {
-		const modifierManager = require('../../source/modifierManager.js');
-		const modifierLocalizations = require('../../source/modifierLocalizations.js');
+		const modifierManager = require('../../source/modifiers/modifierManager.js');
+		const modifierLocalizations = require('../../source/modifiers/modifierLocalizations.js');
 		const focusedValue = interaction.options.getFocused().toLocaleLowerCase();
 		const choices = Object.values(modifierManager.GetModifiers())
 			.map(modifier => ({

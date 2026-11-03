@@ -1,5 +1,5 @@
-const guildData = require('./guildData.js');
-const { sleep, ShuffleInPlace } = require('../utils.js');
+const guildData = require('../persistence/guildData.js');
+const { sleep, ShuffleInPlace } = require('../../utils.js');
 const { GetLogDescriptor } = require('./logTexts.js');
 
 function logText(key, values = {}) {
@@ -18,9 +18,9 @@ module.exports = {
                 throw new RangeError(`${name} must be a non-negative number`);
         }
 
-        const barrack = require('./barracks.js');
+        const barrack = require('../fighters/barracks.js');
         const arenaManager = require('./arenaManager.js');
-        const modifierManager = require('./modifierManager.js');
+        const modifierManager = require('../modifiers/modifierManager.js');
         const { maxFightersPerUser } = guildData.getSettings();
 
         const currentTime = new Date();
@@ -190,9 +190,9 @@ module.exports = {
     },
 
     async NewTurn(turnObject, output, { actionDelaySeconds = 30, debug = false } = {}) {
-        const barrack = require('./barracks.js');
+        const barrack = require('../fighters/barracks.js');
         const arenaManager = require('./arenaManager.js');
-        const modifierManager = require('./modifierManager.js');
+        const modifierManager = require('../modifiers/modifierManager.js');
         const { locale } = guildData.getSettings();
 
         const fighterHolder = barrack.GetFighterHolder();
@@ -363,9 +363,9 @@ module.exports = {
 
     async ResolveEventStack(eventStack, fightersInOrder, turnTakerInd, output) {
 
-        const barrack = require('./barracks.js');
+        const barrack = require('../fighters/barracks.js');
         const arenaManager = require('./arenaManager.js');
-        const modifierManager = require('./modifierManager.js');
+        const modifierManager = require('../modifiers/modifierManager.js');
         const eventTextConstructor = require('./eventTextConstructor.js');
         const eventUtils = require('./eventUtils.js');
         const { locale } = guildData.getSettings();

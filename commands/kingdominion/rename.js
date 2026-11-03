@@ -28,10 +28,10 @@ module.exports = {
                 .setRequired(true)
         ),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
-        const userHandler = require('../../source/userHandler.js');
-        const barracks = require('../../source/barracks.js');
-        const { GetFirstEmoji } = require('../../source/emojiUtils.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const barracks = require('../../source/fighters/barracks.js');
+        const { GetFirstEmoji } = require('../../source/discord/emojiUtils.js');
         const fighterName = interaction.options.getString('name').trim();
         const newNameOption = interaction.options.getString('new-name', true);
         const iconOption = interaction.options.getString('new-icon', true);
@@ -100,9 +100,9 @@ module.exports = {
         });
     },
     async autocomplete(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
-        const userHandler = require('../../source/userHandler.js');
-        const barracks = require('../../source/barracks.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const barracks = require('../../source/fighters/barracks.js');
         const user = userHandler.GetLocalUserByDiscordUser(interaction.user);
         const focusedOption = interaction.options.getFocused(true);
         if (focusedOption.name === 'name') {

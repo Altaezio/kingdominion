@@ -8,11 +8,11 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        const surveyManager = require('../../source/modifierSurvey.js');
-        const barracks = require('../../source/barracks.js');
-        const modifierManager = require('../../source/modifierManager.js');
-        const { surveyChannelId } = require('../../source/guildData.js').getSettings();
-        const { Text } = require('../../source/commandLocalizations.js');
+        const surveyManager = require('../../source/modifiers/modifierSurvey.js');
+        const barracks = require('../../source/fighters/barracks.js');
+        const modifierManager = require('../../source/modifiers/modifierManager.js');
+        const { surveyChannelId } = require('../../source/persistence/guildData.js').getSettings();
+        const { Text } = require('../../source/discord/commandLocalizations.js');
         const survey = surveyManager.GetCurrentSurvey();
 
         try {

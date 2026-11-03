@@ -10,7 +10,7 @@ module.exports = {
                 .setDescription('The path to the file to reload.')
                 .setRequired(true)),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
+        const { Text } = require('../../source/discord/commandLocalizations.js');
         const filePath = interaction.options.getString('file-path', true);
 
         try {

@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const guildData = require('./guildData.js');
+const guildData = require('../persistence/guildData.js');
 
 module.exports = {
     GetConfig() {

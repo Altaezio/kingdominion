@@ -1,4 +1,4 @@
-const { findClosestEnemies, createMoveCommand, manhattanDistance } = require('../../modifierHelpers/movementCommands.js');
+const { findClosestEnemies, createMoveCommand, manhattanDistance } = require('../helpers/movementCommands.js');
 
 module.exports = {
     id: 'simpleBishopMove',

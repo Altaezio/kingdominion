@@ -3,10 +3,10 @@ const test = require('node:test');
 
 test('combat only fetches fighters already recorded in the arena', async () => {
     const modulePaths = [
-        require.resolve('../source/guildData.js'),
-        require.resolve('../source/barracks.js'),
-        require.resolve('../source/arenaManager.js'),
-        require.resolve('../source/modifierManager.js'),
+        require.resolve('../source/persistence/guildData.js'),
+        require.resolve('../source/fighters/barracks.js'),
+        require.resolve('../source/combat/arenaManager.js'),
+        require.resolve('../source/modifiers/modifierManager.js'),
     ];
     const originalModules = new Map(modulePaths.map(modulePath => [modulePath, require.cache[modulePath]]));
     const arena = {
@@ -50,11 +50,11 @@ test('combat only fetches fighters already recorded in the arena', async () => {
     });
     mockModule(modulePaths[3], { LoadModifiers() {} });
 
-    const gameEnginePath = require.resolve('../source/gameEngine.js');
+    const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     delete require.cache[gameEnginePath];
 
     try {
-        const gameEngine = require('../source/gameEngine.js');
+        const gameEngine = require('../source/combat/gameEngine.js');
         let combatFighterIds;
         let newTurnOptions;
         gameEngine.NewTurn = async (turn, _output, options) => {

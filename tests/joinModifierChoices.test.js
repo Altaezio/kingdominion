@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const joinCommand = require('../commands/kingdominion/join.js');
-const joinModifierChoices = require('../source/joinModifierChoices.js');
+const joinModifierChoices = require('../source/discord/joinModifierChoices.js');
 
 test('/join keeps only name and icon options', () => {
     assert.deepEqual(

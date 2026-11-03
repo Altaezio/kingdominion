@@ -1,6 +1,6 @@
 const COOLDOWN_TURNS = 3;
 const DASH_DISTANCE = 2;
-const { findClosestEnemies, manhattanDistance } = require('../../modifierHelpers/movementCommands.js');
+const { findClosestEnemies, manhattanDistance } = require('../helpers/movementCommands.js');
 
 const DIRECTIONS = [
     { name: 'east', x: 1, y: 0 },

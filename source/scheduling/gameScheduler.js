@@ -1,10 +1,10 @@
 const schedule = require('node-schedule');
-const guildData = require('./guildData.js');
-const discordGameAdapter = require('./discordGameAdapter.js');
+const guildData = require('../persistence/guildData.js');
+const discordGameAdapter = require('../discord/discordGameAdapter.js');
 
 async function startModifierSurvey(client, surveyChannelId) {
-	const surveyManager = require('./modifierSurvey.js');
-	const modifierManager = require('./modifierManager.js');
+	const surveyManager = require('../modifiers/modifierSurvey.js');
+	const modifierManager = require('../modifiers/modifierManager.js');
 	const channel = client.channels.cache.get(surveyChannelId);
 	if (!channel)
 		return;
@@ -19,9 +19,9 @@ async function startModifierSurvey(client, surveyChannelId) {
 }
 
 async function closeModifierSurvey(client) {
-	const surveyManager = require('./modifierSurvey.js');
-	const barracks = require('./barracks.js');
-	const modifierManager = require('./modifierManager.js');
+	const surveyManager = require('../modifiers/modifierSurvey.js');
+	const barracks = require('../fighters/barracks.js');
+	const modifierManager = require('../modifiers/modifierManager.js');
 	const { surveyChannelId } = guildData.getSettings();
 	const survey = surveyManager.GetCurrentSurvey();
 	if (!survey || survey.status !== 'open')

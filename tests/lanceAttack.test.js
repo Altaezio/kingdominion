@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const lanceAttack = require('../source/modifier/action/lanceAttack.js');
+const lanceAttack = require('../source/modifiers/action/lanceAttack.js');
 
 test('lance attack hits one target up to two tiles away with reduced damage and accuracy', () => {
     const command = lanceAttack.GetCommand(

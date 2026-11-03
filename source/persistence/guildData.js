@@ -3,10 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const guildContext = new AsyncLocalStorage();
-const dataRoot = path.join(__dirname, '..', 'data');
+const dataRoot = path.join(__dirname, '..', '..', 'data');
 const guildsRoot = path.join(dataRoot, 'guilds');
-const configPath = path.join(__dirname, '..', 'config.json');
-const defaultSettings = require('../settings.json');
+const configPath = path.join(__dirname, '..', '..', 'config.json');
+const defaultSettings = require('../../settings.json');
 
 function createEmptyArena() {
 	return {

@@ -3,11 +3,11 @@ const test = require('node:test');
 
 test('fighter-info displays the fighter owner instead of the command user', async () => {
     const modulePaths = [
-        require.resolve('../source/barracks.js'),
-        require.resolve('../source/arenaManager.js'),
-        require.resolve('../source/userHandler.js'),
-        require.resolve('../source/modifierManager.js'),
-        require.resolve('../source/modifierLocalizations.js'),
+        require.resolve('../source/fighters/barracks.js'),
+        require.resolve('../source/combat/arenaManager.js'),
+        require.resolve('../source/fighters/userHandler.js'),
+        require.resolve('../source/modifiers/modifierManager.js'),
+        require.resolve('../source/modifiers/modifierLocalizations.js'),
     ];
     const originalModules = new Map(modulePaths.map(modulePath => [modulePath, require.cache[modulePath]]));
     const fighter = {

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const simpleAttack = require('../source/modifier/action/simpleAttack.js');
+const simpleAttack = require('../source/modifiers/action/simpleAttack.js');
 
 function createArenaManager({ position = { x: 0, y: 0 }, random = () => 0 } = {}) {
     return {

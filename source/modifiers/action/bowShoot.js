@@ -1,4 +1,4 @@
-const createSingleTargetAttack = require('../../modifierHelpers/createSingleTargetAttack.js');
+const createSingleTargetAttack = require('../helpers/createSingleTargetAttack.js');
 
 module.exports = createSingleTargetAttack({
     id: 'bowShoot',

@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const discordGameAdapter = require('../../source/discordGameAdapter.js');
+const discordGameAdapter = require('../../source/discord/discordGameAdapter.js');
 
 module.exports = {
     category: 'utility',
@@ -13,8 +13,8 @@ module.exports = {
                 .setMaxLength(100)
         ),
     async execute(interaction) {
-        const { Text } = require('../../source/commandLocalizations.js');
-        const { testChannelId } = require('../../source/guildData.js').getSettings();
+        const { Text } = require('../../source/discord/commandLocalizations.js');
+        const { testChannelId } = require('../../source/persistence/guildData.js').getSettings();
         await interaction.reply({ content: Text(interaction, 'test-combat', 'starting'), flags: MessageFlags.Ephemeral });
 
         const channel = interaction.client.channels.cache.get(testChannelId ?? interaction.channelId);

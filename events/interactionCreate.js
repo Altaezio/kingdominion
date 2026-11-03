@@ -3,7 +3,7 @@ const { Events, MessageFlags } = require('discord.js');
 module.exports = {
     name: Events.InteractionCreate,
     async execute(interaction) {
-        const guildData = require('../source/guildData.js');
+        const guildData = require('../source/persistence/guildData.js');
         if (!interaction.guildId) {
             if (interaction.isRepliable())
                 await interaction.reply({ content: 'This command can only be used in a Discord server.', flags: MessageFlags.Ephemeral });
@@ -11,7 +11,7 @@ module.exports = {
         }
 
         return guildData.run(interaction.guildId, async () => {
-            const { Text } = require('../source/commandLocalizations.js');
+            const { Text } = require('../source/discord/commandLocalizations.js');
             if (interaction.isStringSelectMenu() && interaction.customId.startsWith('modifier-survey:')) {
                 await this.executeModifierSurveyVote(interaction);
             }
@@ -66,12 +66,12 @@ module.exports = {
     },
 
     async executeModifierSurveyVote(interaction) {
-        const surveyManager = require('../source/modifierSurvey.js');
-        const userHandler = require('../source/userHandler.js');
-        const barracks = require('../source/barracks.js');
-        const modifierManager = require('../source/modifierManager.js');
-        const modifierLocalizations = require('../source/modifierLocalizations.js');
-        const { Text } = require('../source/commandLocalizations.js');
+        const surveyManager = require('../source/modifiers/modifierSurvey.js');
+        const userHandler = require('../source/fighters/userHandler.js');
+        const barracks = require('../source/fighters/barracks.js');
+        const modifierManager = require('../source/modifiers/modifierManager.js');
+        const modifierLocalizations = require('../source/modifiers/modifierLocalizations.js');
+        const { Text } = require('../source/discord/commandLocalizations.js');
         const surveyId = interaction.customId.split(':')[1];
         const survey = surveyManager.GetCurrentSurvey();
 

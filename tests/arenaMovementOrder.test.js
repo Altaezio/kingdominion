@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const arenaManager = require('../source/arenaManager.js');
+const arenaManager = require('../source/combat/arenaManager.js');
 
 function moveObject({ map, fighterData }, objectId, newPosition) {
     const arena = { map, fighterData };

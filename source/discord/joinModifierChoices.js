@@ -5,7 +5,7 @@ const {
 	StringSelectMenuBuilder,
 	StringSelectMenuOptionBuilder,
 } = require('discord.js');
-const modifierLocalizations = require('./modifierLocalizations.js');
+const modifierLocalizations = require('../modifiers/modifierLocalizations.js');
 const { Text } = require('./commandLocalizations.js');
 
 const collectionTimeout = 14 * 60 * 1000;

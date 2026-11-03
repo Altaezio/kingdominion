@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const guildData = require('./guildData.js');
+const guildData = require('../persistence/guildData.js');
 const loadedArenas = new Map();
 
 module.exports = {
@@ -352,7 +352,7 @@ module.exports = {
     },
 
     GetMapVisualisation() {
-        const barrack = require('./barracks.js');
+        const barrack = require('../fighters/barracks.js');
         const arena = this.GetArena();
         let visu = '';
         for (let y = 0; y < arena.height + 1; y++) {
