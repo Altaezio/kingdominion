@@ -78,6 +78,7 @@ Players can use `/rename` to change the name and icon of an active fighter. The 
 
 `/fighter-info` defaults to showing current combat modifiers when a fight is in progress; otherwise, it shows the fighter's base modifiers. The `in-combat` option can override this default.
 `/fighter-info` and `/fighter-history` autocomplete suggestions put the interacting player's fighters first.
+Fighter records track wins, losses, and credited kills; `/fighter-info` displays these totals.
 
 ## Development
 

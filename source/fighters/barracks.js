@@ -24,6 +24,7 @@ module.exports = {
             currentTeamId: 0,
             wins: 0,
             losses: 0,
+            kills: 0,
         };
         fighterHolder.allFighters[newFighter.id] = newFighter;
         fighterHolder.nextId++;
@@ -148,6 +149,15 @@ module.exports = {
             else
                 fighter.losses++;
         });
+        this.SaveFighters();
+    },
+
+    RecordKill(fighterId) {
+        const fighter = this.GetFighterHolder().allFighters[fighterId];
+        if (!fighter)
+            throw new Error(`Cannot record a kill for unknown fighter ${fighterId}`);
+
+        fighter.kills = (fighter.kills ?? 0) + 1;
         this.SaveFighters();
     },
 

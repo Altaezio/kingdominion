@@ -101,7 +101,7 @@ module.exports = {
                 }
             }
         });
-        let msg = `${fighter.icon}\n${Text(interaction, 'fighter-info', 'name')} : **${fighter.name}**\n${Text(interaction, 'fighter-info', 'player')} : **${user.name}**\n${Text(interaction, 'fighter-info', 'wins')} : **${fighter.wins ?? 0}**\n${Text(interaction, 'fighter-info', 'losses')} : **${fighter.losses ?? 0}**\n${modifiersText}`;
+        let msg = `${fighter.icon}\n${Text(interaction, 'fighter-info', 'name')} : **${fighter.name}**\n${Text(interaction, 'fighter-info', 'player')} : **${user.name}**\n${Text(interaction, 'fighter-info', 'wins')} : **${fighter.wins ?? 0}**\n${Text(interaction, 'fighter-info', 'losses')} : **${fighter.losses ?? 0}**\n${Text(interaction, 'fighter-info', 'kills')} : **${fighter.kills ?? 0}**\n${modifiersText}`;
         if (combatInfo && fighterData && fighterData.isOutOfCombat) {
             msg = Text(interaction, 'fighter-info', 'outOfCombat') + '\n' + msg;
         }

@@ -17,6 +17,7 @@ const localizations = {
             player: { fr: 'Joueur', en: 'Player' },
             wins: { fr: 'Victoires', en: 'Wins' },
             losses: { fr: 'Défaites', en: 'Losses' },
+            kills: { fr: 'Éliminations', en: 'Kills' },
             outOfCombat: { fr: 'Combattant actuellement décédé ☠️', en: 'Fighter is currently out of combat ☠️' },
         },
     },

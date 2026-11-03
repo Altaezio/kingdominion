@@ -398,5 +398,16 @@ module.exports = {
         if (!Array.isArray(arena.summaryLog))
             arena.summaryLog = [];
         arena.summaryLog.push({ ...entry, turn });
+    },
+
+    RecordDeath(fighterId, killerId, turn) {
+        const arena = this.GetArena();
+        if (!Array.isArray(arena.summaryLog))
+            arena.summaryLog = [];
+        if (arena.summaryLog.some(entry => String(entry.fighterId) === String(fighterId)))
+            return false;
+
+        arena.summaryLog.push({ fighterId, killerId, turn });
+        return true;
     }
 };

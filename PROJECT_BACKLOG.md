@@ -1,5 +1,4 @@
 # TODOs:
-- track who killed who and save the number of kills
 - the map size is limiting: no fighter can move out of it (take that into account when building move commands so it doesn't give a move command that does nothing)
 - go through current tests to find edge cases
 - have a system to run locally a fight without Discord to test basic commands and stuff (integration testing) (paving for continuous testing fight to catch bugs and wrong behaviour)
@@ -23,6 +22,7 @@
 - attack d'opportunité
 
 ## Done
+- track who killed who and save the number of kills
 - do not ask for moving instruction when you already have any action
 - solve the north being down issue by drawing the map from north to south
 - automaticaly detect who's interacting and give their fighter first in the list of suggested fighters

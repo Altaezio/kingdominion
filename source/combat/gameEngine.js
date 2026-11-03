@@ -483,10 +483,15 @@ module.exports = {
                 const isDeath = event.id === 'outOfCombat';
                 if (isDeath) {
                     event.targets.forEach(fighterId => {
-                        arenaManager.AppendSummaryEntry({
-                            fighterId,
-                            killerId: event.author,
-                        }, arena.turn.number);
+                        const deathRecorded = arenaManager.RecordDeath(fighterId, event.author, arena.turn.number);
+                        const killerId = event.author;
+                        if (deathRecorded &&
+                            arena.runOptions?.persistFighterStats !== false &&
+                            killerId !== undefined &&
+                            String(killerId) !== String(fighterId) &&
+                            fighterHolder.allFighters[killerId]) {
+                            barrack.RecordKill(killerId);
+                        }
                     });
                 }
 

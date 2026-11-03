@@ -15,6 +15,7 @@ test('fighter-info displays the fighter owner instead of the command user', asyn
         name: 'Alice',
         icon: '🐉',
         userLocalId: 23,
+        kills: 2,
         baseModifierIds: [],
         baseModifierData: {},
     };
@@ -65,6 +66,7 @@ test('fighter-info displays the fighter owner instead of the command user', asyn
 
         assert.equal(lookedUpOwnerId, fighter.userLocalId);
         assert.match(reply, /\*\*Fighter owner\*\*/);
+        assert.match(reply, /Kills : \*\*2\*\*/);
         assert.doesNotMatch(reply, /command-user/);
     }
     finally {

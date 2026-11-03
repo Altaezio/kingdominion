@@ -21,6 +21,7 @@ test('combat events route detailed and important logs and retain death summaries
     const loggedMessages = [];
     const summaries = [];
     const recordedEvents = [];
+    const creditedKills = [];
 
     function mockModule(modulePath, exports) {
         require.cache[modulePath] = {
@@ -32,11 +33,15 @@ test('combat events route detailed and important logs and retain death summaries
     }
 
     mockModule(modulePaths[0], { getSettings: () => ({ locale: 'en' }) });
-    mockModule(modulePaths[1], { GetFighterHolder: () => ({ allFighters: {} }) });
+    mockModule(modulePaths[1], {
+        GetFighterHolder: () => ({ allFighters: { 1: { id: 1 }, 2: { id: 2 } } }),
+        RecordKill: fighterId => creditedKills.push(fighterId),
+    });
     mockModule(modulePaths[2], {
         GetArena: () => arena,
-        AppendSummaryEntry(entry, turn) {
-            summaries.push({ ...entry, turn });
+        RecordDeath(fighterId, killerId, turn) {
+            summaries.push({ fighterId, killerId, turn });
+            return true;
         },
         RecordEvent(event) {
             recordedEvents.push(event);
@@ -84,6 +89,7 @@ test('combat events route detailed and important logs and retain death summaries
         assert.deepEqual(summaries, [
             { fighterId: 2, killerId: 1, turn: 4 },
         ]);
+        assert.deepEqual(creditedKills, [1]);
         assert.equal(recordedEvents.length, 3);
     }
     finally {
