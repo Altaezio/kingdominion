@@ -120,7 +120,7 @@ const localizations = {
     run: {
         description: { fr: 'Commence les jeux', en: 'Starts the games' },
         responses: {
-            scheduling: { fr: 'Planification du jeu', en: 'Scheduling game' },
+            scheduling: { fr: 'Jeu planifié.', en: 'Game scheduled.' },
         },
     },
     'show-map': {

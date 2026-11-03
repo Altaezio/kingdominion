@@ -63,6 +63,8 @@ Guild data is stored separately under `data/guilds/<guildId>/`, including fighte
 
 Guild-specific settings belong in `data/guilds/<guildId>/settings.json`. Set `detailedLogsChannelId` to choose the combat log channel and `surveyChannelId` to choose the survey channel. If either is unset, the bot uses the channel where `/run`, `/survey`, `/pause`, or `/test-combat` was invoked.
 
+The `/run` confirmation is posted publicly in the channel where the command was invoked.
+
 When a survey closes, fighters without a vote are assigned a random available survey modifier. Players joining after completed surveys can use `/join` to catch up with base modifiers only, random choices, or one choice from each missed survey. The prompt is skipped when there are no completed surveys to catch up on. Catch-up choices and validation errors are private; successful fighter creation is announced publicly in the command's channel.
 
 Players can use `/retire` to retire a fighter. Its record and statistics are preserved, but it no longer counts toward the active fighter limit or receives future survey modifiers or combat slots. A retired fighter already in a fight remains there until the fight ends.
