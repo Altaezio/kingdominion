@@ -24,6 +24,10 @@ module.exports = {
         return config.users[user.id];
     },
 
+    GetLocalUserByDiscordId(discordUserId) {
+        return this.GetConfig().users[discordUserId];
+    },
+
     GetLocalUserByLocalName(userName) {
         const config = this.GetConfig();
         const user = Object.values(config.users).find(e => e.name === userName);

@@ -60,6 +60,17 @@ module.exports = {
             .filter(fighter => fighter.userLocalId === userLocalId && !fighter.isRetired);
     },
 
+    GetFightersForAutocomplete(userLocalId, focusedValue) {
+        const normalizedValue = focusedValue.toLocaleLowerCase();
+        return Object.values(this.GetFighterHolder().allFighters)
+            .filter(fighter => fighter.name.toLocaleLowerCase().includes(normalizedValue))
+            .sort((first, second) => {
+                const firstBelongsToUser = userLocalId !== undefined && first.userLocalId === userLocalId;
+                const secondBelongsToUser = userLocalId !== undefined && second.userLocalId === userLocalId;
+                return Number(secondBelongsToUser) - Number(firstBelongsToUser);
+            });
+    },
+
     RetireFighter(fighterId) {
         const fighter = this.GetFighterById(fighterId);
         if (!fighter || fighter.isRetired)

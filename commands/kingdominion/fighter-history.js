@@ -64,9 +64,10 @@ module.exports = {
     },
     async autocomplete(interaction) {
         const barracks = require('../../source/fighters/barracks.js');
+        const userHandler = require('../../source/fighters/userHandler.js');
         const focusedValue = interaction.options.getFocused().toLocaleLowerCase();
-        const choices = Object.values(barracks.GetFighterHolder().allFighters)
-            .filter(fighter => fighter.name.toLocaleLowerCase().includes(focusedValue))
+        const user = userHandler.GetLocalUserByDiscordId(interaction.user.id);
+        const choices = barracks.GetFightersForAutocomplete(user?.id, focusedValue)
             .slice(0, 25)
             .map(fighter => ({
                 name: `${fighter.icon} ${fighter.name}`,

@@ -4,10 +4,12 @@ const path = require('node:path');
 const test = require('node:test');
 const interactionCreate = require('../events/interactionCreate.js');
 const fighterInfo = require('../commands/kingdominion/fighter-info.js');
+const fighterHistory = require('../commands/kingdominion/fighter-history.js');
 const modifierInfo = require('../commands/kingdominion/modifier-info.js');
 const retire = require('../commands/kingdominion/retire.js');
 const barracks = require('../source/fighters/barracks.js');
 const guildData = require('../source/persistence/guildData.js');
+const userHandler = require('../source/fighters/userHandler.js');
 
 test('autocomplete routes to the correct fighter and modifier suggestions', async t => {
     const guildId = `903${Date.now()}${Math.floor(Math.random() * 1000000)}`;
@@ -25,8 +27,13 @@ test('autocomplete routes to the correct fighter and modifier suggestions', asyn
         fighterHolder.nextId = 3;
         barracks.SaveFighters();
 
+        const users = userHandler.GetConfig();
+        users.users['autocomplete-user'] = { id: 2, name: 'Ally owner' };
+        fs.writeFileSync(guildData.getFilePath('users.json'), JSON.stringify(users, null, 4));
+
         const commands = new Map([
             ['fighter-info', fighterInfo],
+            ['fighter-history', fighterHistory],
             ['modifier-info', modifierInfo],
             ['retire', retire],
         ]);
@@ -51,10 +58,13 @@ test('autocomplete routes to the correct fighter and modifier suggestions', asyn
         }
 
         const fighterChoices = await autocomplete('fighter-info', 'al');
-        assert.deepEqual(fighterChoices.map(choice => choice.value), ['Alice', 'Old Alice', 'Ally']);
+        assert.deepEqual(fighterChoices.map(choice => choice.value), ['Ally', 'Alice', 'Old Alice']);
+
+        const historyChoices = await autocomplete('fighter-history', 'al');
+        assert.deepEqual(historyChoices.map(choice => choice.value), ['Ally', 'Alice', 'Old Alice']);
 
         const retireChoices = await autocomplete('retire', 'al');
-        assert.deepEqual(retireChoices.map(choice => choice.value), ['Alice']);
+        assert.deepEqual(retireChoices.map(choice => choice.value), ['Ally']);
 
         const modifierChoices = await autocomplete('modifier-info', 'vie', 'fr-FR');
         assert.ok(modifierChoices.some(choice => choice.value === 'health' && choice.name.includes('Vie')));
