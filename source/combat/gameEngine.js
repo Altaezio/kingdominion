@@ -6,17 +6,32 @@ function logText(key, values = {}) {
     return GetLogDescriptor(key, values);
 }
 
+function normalizeRunOptions(options = {}) {
+    const runOptions = {
+        persistFighterStats: options.persistFighterStats ?? true,
+        turnDelaySeconds: options.turnDelaySeconds ?? 30,
+        actionDelaySeconds: options.actionDelaySeconds ?? 30,
+        debug: options.debug ?? false,
+    };
+
+    if (typeof runOptions.persistFighterStats !== 'boolean')
+        throw new TypeError('persistFighterStats must be a boolean');
+    if (typeof runOptions.debug !== 'boolean')
+        throw new TypeError('debug must be a boolean');
+    for (const [name, delay] of Object.entries({
+        turnDelaySeconds: runOptions.turnDelaySeconds,
+        actionDelaySeconds: runOptions.actionDelaySeconds,
+    })) {
+        if (!Number.isFinite(delay) || delay < 0)
+            throw new RangeError(`${name} must be a non-negative number`);
+    }
+
+    return runOptions;
+}
+
 module.exports = {
-    async RunCombat(output, seed, {
-        persistFighterStats = true,
-        turnDelaySeconds = 30,
-        actionDelaySeconds = 30,
-        debug = false,
-    } = {}) {
-        for (const [name, delay] of Object.entries({ turnDelaySeconds, actionDelaySeconds })) {
-            if (!Number.isFinite(delay) || delay < 0)
-                throw new RangeError(`${name} must be a non-negative number`);
-        }
+    async RunCombat(output, seed, options = {}) {
+        let runOptions = normalizeRunOptions(options);
 
         const barrack = require('../fighters/barracks.js');
         const arenaManager = require('./arenaManager.js');
@@ -40,6 +55,10 @@ module.exports = {
         if (arena.state === 'finished') {
             arenaManager.SetState('initialisation');
             arena = arenaManager.GetArena();
+        }
+        else if (arena.state === 'battling') {
+            runOptions = normalizeRunOptions(arena.runOptions ?? runOptions);
+            arena.runOptions = runOptions;
         }
 
         const fighterHolder = barrack.GetFighterHolder();
@@ -76,7 +95,10 @@ module.exports = {
                     return;
                 }
 
+                arena = arenaManager.GetArena();
+                arena.runOptions = runOptions;
                 const combatSeed = arenaManager.SetSeed(seed);
+                arenaManager.SaveArena('currentArena');
                 await output.log(logText('combatStart', { seed: combatSeed }), { useConsole: true });
 
                 // give fighters positions
@@ -112,12 +134,15 @@ module.exports = {
                     fighterPositions[id] = position;
                 })
                 const fightersOnMapIds = Object.keys(fighterPositions);
-                if (debug)
+                if (runOptions.debug)
                     console.debug('fighters on map', fightersOnMapIds);
 
                 if (arena.state === 'battling') {
                     arena.turn['fightersOnMapIds'] = fightersOnMapIds;
-                    await this.NewTurn(arena.turn, output, { actionDelaySeconds, debug });
+                    await this.NewTurn(arena.turn, output, {
+                        actionDelaySeconds: runOptions.actionDelaySeconds,
+                        debug: runOptions.debug,
+                    });
                     arena = arenaManager.GetArena();
                 }
 
@@ -144,7 +169,7 @@ module.exports = {
                         let msg;
                         if (nTeams === 1) {
                             const winningTeamId = Object.keys(fightersPerTeam)[0];
-                            if (persistFighterStats)
+                            if (runOptions.persistFighterStats)
                                 barrack.RecordMatchResult(Object.keys(arena.fighterData), Number(winningTeamId));
                             // WINNER
                             if (fightersPerTeam[0] == 1) {
@@ -167,7 +192,7 @@ module.exports = {
                     }
                 }
 
-                if (persistFighterStats)
+                if (runOptions.persistFighterStats)
                     barrack.SaveFighters();
                 arenaManager.SaveArena('currentArena');
             }
@@ -184,7 +209,7 @@ module.exports = {
                 return;
             }
             failSafe--;
-            await sleep(turnDelaySeconds);
+            await sleep(runOptions.turnDelaySeconds);
             arenaManager.LoadArena('currentArena');
         }
         if (failSafe == 0) {
