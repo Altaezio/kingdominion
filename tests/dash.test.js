@@ -16,6 +16,8 @@ function createContext({ cooldownTurnsRemaining = 0, position = { x: 2, y: 2 } }
     const modifierData = { cooldownTurnsRemaining };
     let currentPosition = { ...position };
     const arena = {
+        width: 5,
+        height: 5,
         fighterData: {
             fighter: {
                 modifierData: { dash: modifierData },
@@ -27,6 +29,7 @@ function createContext({ cooldownTurnsRemaining = 0, position = { x: 2, y: 2 } }
         GetObjectPosition: () => currentPosition,
         MoveObjectXY: (fighterId, x, y) => {
             currentPosition = { x, y };
+            return true;
         },
     };
     const barrack = {

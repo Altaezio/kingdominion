@@ -1,4 +1,4 @@
-const { findClosestEnemies, createMoveCommand, manhattanDistance } = require('../helpers/movementCommands.js');
+const { findClosestEnemies, createMoveCommand, manhattanDistance, canMoveTo } = require('../helpers/movementCommands.js');
 
 module.exports = {
     id: 'simpleBishopMove',
@@ -46,11 +46,16 @@ module.exports = {
             if (closest) {
                 const directions = ['northwest', 'northeast', 'southwest', 'southeast'];
                 commands = directions
-                    .filter(direction => closest.enemies.every(enemy => {
-                        const x = fighterPos.x + (direction.includes('east') ? 1 : -1);
-                        const y = fighterPos.y + (direction.includes('north') ? 1 : -1);
-                        return manhattanDistance(enemy.position, { x, y }) > closest.distance;
-                    }))
+                    .filter(direction => {
+                        const xDirection = direction.includes('east') ? 1 : -1;
+                        const yDirection = direction.includes('north') ? 1 : -1;
+                        return canMoveTo(arenaManager, fighterPos, xDirection, yDirection) &&
+                            closest.enemies.every(enemy => {
+                                const x = fighterPos.x + xDirection;
+                                const y = fighterPos.y + yDirection;
+                                return manhattanDistance(enemy.position, { x, y }) > closest.distance;
+                            });
+                    })
                     .map(direction => createMoveCommand(this.id, fighterId, direction, instruction.reachMin));
             }
         }
@@ -80,15 +85,19 @@ module.exports = {
                             : [yDirection > 0 ? 'north' : 'south'];
 
                         return horizontalDirections.flatMap(horizontalDirection =>
-                            verticalDirections.map(verticalDirection =>
-                                createMoveCommand(
+                            verticalDirections.flatMap(verticalDirection => {
+                                const xStep = horizontalDirection === 'east' ? 1 : -1;
+                                const yStep = verticalDirection === 'north' ? 1 : -1;
+                                if (!canMoveTo(arenaManager, fighterPos, xStep, yStep))
+                                    return [];
+                                return [createMoveCommand(
                                     this.id,
                                     fighterId,
                                     verticalDirection + horizontalDirection,
                                     instruction.reach,
                                     enemy.id,
-                                )
-                            )
+                                )];
+                            })
                         );
                     });
             }

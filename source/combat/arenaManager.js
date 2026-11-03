@@ -264,10 +264,15 @@ module.exports = {
 
     MoveObject(objectId, newPosition) { // TODO find where to check if can move !!!
         const arena = this.GetArena();
+        if (!Number.isInteger(newPosition.x) || !Number.isInteger(newPosition.y) ||
+            newPosition.x < 0 || newPosition.x >= arena.width ||
+            newPosition.y < 0 || newPosition.y >= arena.height)
+            return false;
+
         const oldPosition = this.GetObjectPosition(objectId);
         console.assert(oldPosition != undefined, `Object ${objectId} not found`);
         if (oldPosition === undefined)
-            return;
+            return false;
 
         const oldPositionStr = `${oldPosition.x};${oldPosition.y}`;
         const newPositionStr = `${newPosition.x};${newPosition.y}`;
@@ -284,10 +289,11 @@ module.exports = {
 
         if (arena.map[oldPositionStr].length == 0)
             delete arena.map[oldPositionStr];
+        return true;
     },
 
     MoveObjectXY(objectId, x, y) {
-        this.MoveObject(objectId, { 'x': x, 'y': y });
+        return this.MoveObject(objectId, { 'x': x, 'y': y });
     },
 
     // 'objectIds' can be one id or an array of ids

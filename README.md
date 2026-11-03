@@ -68,6 +68,7 @@ The `/run` confirmation is posted publicly in the channel where the command was 
 If that guild already has a game schedule, `/run` reports that it is already scheduled without replacing the existing schedule.
 Scheduled weekday combats wait 30 minutes between turns and 30 seconds between actions.
 The finished arena remains available as the current map until the next combat starts.
+Movement suggestions respect arena bounds, and the engine rejects moves outside the map.
 Run options are saved with the arena, so paused or interrupted combats resume with the same delays, debug mode, and fighter-stat persistence setting.
 
 When a survey closes, fighters without a vote are assigned a random available survey modifier. Players joining after completed surveys can use `/join` to catch up with base modifiers only, random choices, or one choice from each missed survey. The prompt is skipped when there are no completed surveys to catch up on. Catch-up choices and validation errors are private; successful fighter creation is announced publicly in the command's channel.

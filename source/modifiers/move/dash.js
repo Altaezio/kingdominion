@@ -1,6 +1,6 @@
 const COOLDOWN_TURNS = 3;
 const DASH_DISTANCE = 2;
-const { findClosestEnemies, manhattanDistance } = require('../helpers/movementCommands.js');
+const { findClosestEnemies, manhattanDistance, canMoveTo } = require('../helpers/movementCommands.js');
 
 const DIRECTIONS = [
     { name: 'east', x: 1, y: 0 },
@@ -47,12 +47,13 @@ module.exports = {
                     throw new Error(`Unsupported dash direction: ${event.direction}`);
 
                 const position = arenaManager.GetObjectPosition(fighterId);
-                arenaManager.MoveObjectXY(
+                const moved = arenaManager.MoveObjectXY(
                     fighterId,
                     position.x + direction.x * event.amount,
                     position.y + direction.y * event.amount,
                 );
-                modifierData.cooldownTurnsRemaining = COOLDOWN_TURNS;
+                if (moved)
+                    modifierData.cooldownTurnsRemaining = COOLDOWN_TURNS;
             }
         }
     },
@@ -73,6 +74,8 @@ module.exports = {
                 const isMovingAway = instruction.id === 'moveAwayFromClosest';
                 commands = DIRECTIONS
                     .filter(direction => {
+                        if (!canMoveTo(arenaManager, fighterPosition, direction.x, direction.y, DASH_DISTANCE))
+                            return false;
                         const destination = {
                             x: fighterPosition.x + direction.x * DASH_DISTANCE,
                             y: fighterPosition.y + direction.y * DASH_DISTANCE,

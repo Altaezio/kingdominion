@@ -14,6 +14,19 @@ function findClosestEnemies(enemies, getDistance) {
     };
 }
 
+function canMoveTo(arenaManager, position, xDirection, yDirection, distance = 1) {
+    if (typeof arenaManager.GetArena !== 'function')
+        return true;
+
+    const arena = arenaManager.GetArena();
+    if (!arena || !Number.isFinite(arena.width) || !Number.isFinite(arena.height))
+        return false;
+
+    const x = position.x + xDirection * distance;
+    const y = position.y + yDirection * distance;
+    return x >= 0 && x < arena.width && y >= 0 && y < arena.height;
+}
+
 function createMoveCommand(modifierId, fighterId, direction, distance, destination) {
     return {
         type: 'moveCommand',
@@ -33,4 +46,4 @@ function createMoveCommand(modifierId, fighterId, direction, distance, destinati
     };
 }
 
-module.exports = { findClosestEnemies, createMoveCommand, manhattanDistance };
+module.exports = { findClosestEnemies, createMoveCommand, manhattanDistance, canMoveTo };
