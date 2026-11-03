@@ -1,5 +1,4 @@
 # TODOs:
-- getFighterInfo's in-combat default value should be if a combat is running or not
 - 3 level of details (résumé < important < detail) résumé being saved for the résumé (only death for now ?), important being sent during the combat, but only for big events (hit and death ?), detail being every event
 - automaticaly detect who's interacting and give their fighter first in the list of suggested fighters
 - solve the north being down issue (just swap north and south names ? or swap order of drawing)
@@ -25,6 +24,7 @@
 - attack d'opportunité
 
 ## Done
+- getFighterInfo's in-combat default value should be if a combat is running or not
 - have the runGame parameters of the current map be saved so it can be used by the resume
 - do not create a new empty map at the end of a fight
 - make it so combat logic fetches fighters only from the arena ones

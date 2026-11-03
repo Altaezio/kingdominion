@@ -14,7 +14,7 @@ module.exports = {
         )
         .addBooleanOption(option =>
             option.setName('in-combat')
-                .setDescription('Si tu veux ses informations en direct pendant le combat (default True)')
+                .setDescription('Afficher les modificateurs du combat en cours (par défaut si un combat est en cours)')
         ),
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -33,9 +33,8 @@ module.exports = {
             return;
         }
 
-        let combatInfo = interaction.options.getBoolean('in-combat') ?? true;
-
         const arena = arenaManager.GetArena();
+        const combatInfo = interaction.options.getBoolean('in-combat') ?? arena?.state === 'battling';
         if (combatInfo && !arena) {
             console.error(`No arena loaded`);
             await interaction.editReply({ content: Text(interaction, 'fighter-info', 'noArena') });

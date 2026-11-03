@@ -3,7 +3,7 @@ const localizations = {
         description: { fr: 'Donne les informations sur ton combattant', en: 'Shows information about your fighter' },
         options: {
             name: { fr: 'Nom de ton combattant', en: 'Your fighter\'s name' },
-            'in-combat': { fr: 'Afficher les informations du combat en cours', en: 'Show information about the current combat' },
+            'in-combat': { fr: 'Afficher les modificateurs du combat en cours (par défaut si un combat est en cours)', en: 'Show current combat modifiers (default when a combat is in progress)' },
         },
         responses: {
             fighterNotFound: { fr: 'Aucun combattant trouvé avec le nom \'{fighterName}\'.', en: 'No fighter found with name \'{fighterName}\'.' },
