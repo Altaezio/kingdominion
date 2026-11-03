@@ -1,5 +1,4 @@
 # TODOs:
-- have the turn delay to be 30 mins (keep the current action delay)
 - make it so combat logic fetches fighters only from the arena ones
 - do not create a new empty map at the end of a fight 
 - have the runGame parameters of the current map be saved so it can be used by the resume
@@ -29,6 +28,7 @@
 - attack d'opportunité
 
 ## Done
+- have the turn delay to be 30 mins (keep the current action delay)
 - start at 9 and not 8
 - have the run command telling you that a game is already running
 - have the scheduler message being public

@@ -47,7 +47,10 @@ module.exports = {
 		const surveyChannelId = settings.surveyChannelId ?? defaultChannelId;
 
 		schedule.scheduleJob(runningGameJobName, '0 9 * * 1-5', async () => {
-			await guildData.run(guildId, () => discordGameAdapter.RunCombat(combatChannel));
+			await guildData.run(guildId, () => discordGameAdapter.RunCombat(combatChannel, undefined, {
+				turnDelaySeconds: 30 * 60,
+				actionDelaySeconds: 30,
+			}));
 		});
 
 		schedule.scheduleJob(`startModifierSurvey:${guildId}`, '0 10 * * 6', async () => {
