@@ -368,29 +368,31 @@ module.exports = {
 
             // Get the move commands based on the instructions
             console.log('Get move commands');
-            instructions.forEach(instruction => {
-                const totalWeightToShare = instruction.weight;
-                const firstNewInstructionInd = commands.length;
-                arena.fighterData[fighterId].modifierIds.forEach(modId => {
-                    if (modifierManager.GetModifier(modId).type === 'move') {
-                        const moveCommands = modifierManager.GetModifier(modId).GetCommand(barrack, fighterId, arenaManager, info, instruction);
-                        if (moveCommands === undefined)
-                            return;
-                        if (Array.isArray(moveCommands))
-                            commands.push(...moveCommands);
-                        else
-                            commands.push(moveCommands);
+            if (commands.length === 0) {
+                instructions.forEach(instruction => {
+                    const totalWeightToShare = instruction.weight;
+                    const firstNewInstructionInd = commands.length;
+                    arena.fighterData[fighterId].modifierIds.forEach(modId => {
+                        if (modifierManager.GetModifier(modId).type === 'move') {
+                            const moveCommands = modifierManager.GetModifier(modId).GetCommand(barrack, fighterId, arenaManager, info, instruction);
+                            if (moveCommands === undefined)
+                                return;
+                            if (Array.isArray(moveCommands))
+                                commands.push(...moveCommands);
+                            else
+                                commands.push(moveCommands);
+                        }
+                    });
+                    const commandsAdded = commands.length - firstNewInstructionInd;
+                    if (commandsAdded > 0) {
+                        const newCommandWeight = totalWeightToShare / commandsAdded;
+                        for (let i = firstNewInstructionInd; i < commands.length; i++) {
+                            commands[i].weight = newCommandWeight;
+                        }
                     }
-                });
-                const commandsAdded = commands.length - firstNewInstructionInd;
-                if (commandsAdded > 0) {
-                    const newCommandWeight = totalWeightToShare / commandsAdded;
-                    for (let i = firstNewInstructionInd; i < commands.length; i++) {
-                        commands[i].weight = newCommandWeight;
-                    }
-                }
 
-            });
+                });
+            }
             if (debug)
                 console.debug('Commands after adding moves :', commands);
 
