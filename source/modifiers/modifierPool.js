@@ -102,6 +102,24 @@ function getAvailableModifierIds(allModifierIds) {
 	return availableModifierIds;
 }
 
+function selectRandomModifiers(allModifierIds, count, random) {
+	const modifierIds = allModifierIds.filter(modifierId => !defaultModifierIds.includes(modifierId));
+	if (!Number.isInteger(count) || count < 1)
+		throw new RangeError('Survey modifier count must be a positive integer');
+	if (modifierIds.length < count)
+		throw new Error(`Cannot select ${count} survey modifiers: only ${modifierIds.length} exist`);
+
+	const remainingModifierIds = [...modifierIds];
+	const selectedModifierIds = [];
+	for (let index = 0; index < count; index++) {
+		const selectedIndex = Math.floor(random() * remainingModifierIds.length);
+		if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= remainingModifierIds.length)
+			throw new RangeError('Random source must return a value in the range [0, 1)');
+		selectedModifierIds.push(remainingModifierIds.splice(selectedIndex, 1)[0]);
+	}
+	return selectedModifierIds;
+}
+
 module.exports = {
 	GetDefaultModifierIds() {
 		return [...defaultModifierIds];
@@ -131,6 +149,10 @@ module.exports = {
 		saveSurveyLedger(surveyLedger);
 		saveArray('surveyableModifierIds.json', remainingModifierIds);
 		return selectedModifierIds;
+	},
+
+	SelectRandomModifiersForSurvey(allModifierIds, count, random = Math.random) {
+		return selectRandomModifiers(allModifierIds, count, random);
 	},
 
 	RecordCompletedSurvey(surveyId, modifierIds) {

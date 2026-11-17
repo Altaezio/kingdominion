@@ -4,6 +4,7 @@ const schedule = require('node-schedule');
 const gameScheduler = require('../source/scheduling/gameScheduler.js');
 const barracks = require('../source/fighters/barracks.js');
 const discordGameAdapter = require('../source/discord/discordGameAdapter.js');
+const automatedSeason = require('../source/combat/automatedSeason.js');
 const guildData = require('../source/persistence/guildData.js');
 const modifierManager = require('../source/modifiers/modifierManager.js');
 const surveyManager = require('../source/modifiers/modifierSurvey.js');
@@ -54,6 +55,62 @@ test('guild game scheduling rejects a configured combat channel that cannot be r
 		/Combat log channel 'missing-channel' \(detailedLogsChannelId\) is unavailable/
 	);
 	assert.equal(schedule.scheduledJobs[`runningGame:${guildId}`], undefined);
+});
+
+test('automated season scheduling is opt-in and runs daily at 09:00', async t => {
+	const originalScheduleJob = schedule.scheduleJob;
+	const originalRun = automatedSeason.RunDailyCycle;
+	const originalConsoleError = console.error;
+	const guildId = `automated-season-scheduler-${process.pid}-${Date.now()}`;
+	const jobName = `automatedSeason:${guildId}`;
+	const originalJob = schedule.scheduledJobs[jobName];
+	const calls = [];
+	const errors = [];
+	t.after(() => {
+		schedule.scheduleJob = originalScheduleJob;
+		if (originalJob)
+			schedule.scheduledJobs[jobName] = originalJob;
+		else
+			delete schedule.scheduledJobs[jobName];
+		automatedSeason.RunDailyCycle = originalRun;
+		console.error = originalConsoleError;
+	});
+
+	schedule.scheduleJob = (name, rule, callback) => {
+		const job = { rule, callback };
+		schedule.scheduledJobs[name] = job;
+		return job;
+	};
+	automatedSeason.RunDailyCycle = (...args) => {
+		calls.push(args);
+	};
+	console.error = (...args) => errors.push(args);
+
+	assert.equal(gameScheduler.ScheduleAutomatedSeason({}, '123', {}), false);
+	assert.throws(
+		() => gameScheduler.ScheduleAutomatedSeason({}, '123', { automatedSeasonEnabled: true }),
+		/automatedSeasonErrorChannelId must be configured/
+	);
+
+	const client = { channels: { cache: new Map() } };
+	const settings = {
+		automatedSeasonEnabled: true,
+		automatedSeasonErrorChannelId: 'errors',
+	};
+	assert.equal(gameScheduler.ScheduleAutomatedSeason(client, guildId, settings), true);
+	assert.equal(gameScheduler.ScheduleAutomatedSeason(client, guildId, settings), false);
+	const job = schedule.scheduledJobs[jobName];
+	assert.equal(job.rule, '0 9 * * *');
+	await job.callback();
+	assert.deepEqual(calls, [[client, guildId]]);
+	assert.deepEqual(errors, []);
+
+	automatedSeason.RunDailyCycle = async () => {
+		throw new Error('season run failed');
+	};
+	await job.callback();
+	assert.equal(errors.length, 1);
+	assert.match(errors[0][0], new RegExp(`Automated season failed for guild ${guildId}`));
 });
 
 test('scheduled game and survey callbacks run in the guild context', async t => {

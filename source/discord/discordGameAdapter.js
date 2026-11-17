@@ -3,6 +3,7 @@ const arenaManager = require('../combat/arenaManager.js');
 const gameEngine = require('../combat/gameEngine.js');
 const guildData = require('../persistence/guildData.js');
 const { GetLocalizedLogMessage } = require('../combat/logTexts.js');
+const { GetKingdominionRoleMention } = require('./kingdominionRole.js');
 
 function createOutput(channels, locale) {
 	const isSingleChannel = typeof channels?.send === 'function';
@@ -14,6 +15,7 @@ function createOutput(channels, locale) {
 			sendToChannel = true,
 			ephemeral = false,
 			channelLevel = 'detail',
+			mentionKingdominion = false,
 		} = {}) {
 			if (!['detail', 'important', 'summary'].includes(channelLevel))
 				throw new RangeError(`Unsupported combat log channel: ${channelLevel}`);
@@ -28,8 +30,14 @@ function createOutput(channels, locale) {
 				? channels
 				: channels?.[channelLevel] ?? fallbackChannel;
 			if (sendToChannel && targetChannel) {
+				const roleMention = mentionKingdominion
+					? GetKingdominionRoleMention(targetChannel.guild)
+					: undefined;
 				await targetChannel.send({
-					content: localizedMessage,
+					content: roleMention
+						? `${roleMention.mention}\n${localizedMessage}`
+						: localizedMessage,
+					...(roleMention ? { allowedMentions: roleMention.allowedMentions } : {}),
 					...(ephemeral ? { flags: MessageFlags.Ephemeral } : {}),
 				});
 			}

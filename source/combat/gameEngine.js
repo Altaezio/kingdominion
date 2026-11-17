@@ -13,6 +13,20 @@ function normalizeRunOptions(options = {}) {
         actionDelaySeconds: options.actionDelaySeconds ?? 30,
         debug: options.debug ?? false,
     };
+    if (options.maxFightersPerUser !== undefined) {
+        if (!Number.isInteger(options.maxFightersPerUser) || options.maxFightersPerUser < 1)
+            throw new RangeError('maxFightersPerUser must be a positive integer');
+        runOptions.maxFightersPerUser = options.maxFightersPerUser;
+    }
+    if (options.fighterIds !== undefined) {
+        if (!Array.isArray(options.fighterIds) || options.fighterIds.length === 0 ||
+            options.fighterIds.some(fighterId => typeof fighterId !== 'string' || fighterId.length === 0)) {
+            throw new TypeError('fighterIds must be a non-empty array of fighter IDs');
+        }
+        if (new Set(options.fighterIds).size !== options.fighterIds.length)
+            throw new Error('fighterIds must not contain duplicates');
+        runOptions.fighterIds = [...options.fighterIds];
+    }
 
     if (typeof runOptions.persistFighterStats !== 'boolean')
         throw new TypeError('persistFighterStats must be a boolean');
@@ -36,7 +50,7 @@ module.exports = {
         const barrack = require('../fighters/barracks.js');
         const arenaManager = require('./arenaManager.js');
         const modifierManager = require('../modifiers/modifierManager.js');
-        const { maxFightersPerUser } = guildData.getSettings();
+        const configuredFighterLimit = guildData.getSettings().maxFightersPerUser;
 
         const currentTime = new Date();
         {
@@ -60,12 +74,22 @@ module.exports = {
             runOptions = normalizeRunOptions(arena.runOptions ?? runOptions);
             arena.runOptions = runOptions;
         }
+        const maxFightersPerUser = runOptions.maxFightersPerUser ?? configuredFighterLimit;
 
         const fighterHolder = barrack.GetFighterHolder();
         let fightersIds;
         if (arena.state === 'initialisation') {
+            const selectedFighterIds = runOptions.fighterIds ?? Object.keys(fighterHolder.allFighters);
+            if (runOptions.fighterIds !== undefined) {
+                for (const fighterId of selectedFighterIds) {
+                    if (!Object.hasOwn(fighterHolder.allFighters, fighterId))
+                        throw new Error(`Selected fighter ${fighterId} does not exist`);
+                    if (fighterHolder.allFighters[fighterId].isRetired)
+                        throw new Error(`Selected fighter ${fighterId} is retired`);
+                }
+            }
             const fightersPerUser = {};
-            fightersIds = Object.keys(fighterHolder.allFighters).filter(fighterId => {
+            fightersIds = selectedFighterIds.filter(fighterId => {
                 const fighter = fighterHolder.allFighters[fighterId];
                 if (fighter.isRetired)
                     return false;
@@ -218,7 +242,7 @@ module.exports = {
                             deaths,
                             winners,
                             turns: Math.max(0, arena.turn.number - 1),
-                        }), { channelLevel: 'summary' });
+                        }), { channelLevel: 'summary', mentionKingdominion: true });
                         arenaManager.SaveArena('currentArena');
                         return;
                     }

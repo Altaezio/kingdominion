@@ -19,6 +19,31 @@ test('default modifier IDs are returned as an independent copy', () => {
     ]);
 });
 
+test('random seasonal survey choices exclude defaults but can be reused in later surveys', () => {
+    const allModifierIds = [
+        ...modifierPool.GetDefaultModifierIds(),
+        'modA',
+        'modB',
+        'modC',
+        'modD',
+        'modE',
+        'modF',
+    ];
+    const firstSurvey = modifierPool.SelectRandomModifiersForSurvey(allModifierIds, 5, () => 0);
+    const secondSurvey = modifierPool.SelectRandomModifiersForSurvey(allModifierIds, 5, () => 0);
+
+    assert.deepEqual(firstSurvey, ['modA', 'modB', 'modC', 'modD', 'modE']);
+    assert.deepEqual(secondSurvey, firstSurvey);
+    assert.throws(
+        () => modifierPool.SelectRandomModifiersForSurvey(allModifierIds, 7, () => 0),
+        /only 6 exist/
+    );
+    assert.throws(
+        () => modifierPool.SelectRandomModifiersForSurvey(allModifierIds, 1, () => 1),
+        /Random source must return a value in the range \[0, 1\)/
+    );
+});
+
 test('survey choices are removed from the pool and used for new fighters', t => {
     const guildId = `903${Date.now()}${Math.floor(Math.random() * 1000000)}`;
     const guildDirectory = path.join(__dirname, '..', 'data', 'guilds', guildId);

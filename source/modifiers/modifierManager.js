@@ -119,5 +119,16 @@ module.exports = {
                     throw new Error(`Survey pool contains unknown modifier: ${modifierId}`);
                 return modifier;
             });
-    }
+    },
+
+    SelectRandomModifiersForSurvey(count, random = Math.random) {
+        const modifiers = this.GetModifiers();
+        return modifierPool.SelectRandomModifiersForSurvey(Object.keys(modifiers), count, random)
+            .map(modifierId => {
+                const modifier = modifiers[modifierId];
+                if (!modifier)
+                    throw new Error(`Survey pool contains unknown modifier: ${modifierId}`);
+                return modifier;
+            });
+    },
 }

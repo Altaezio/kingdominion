@@ -56,13 +56,13 @@ module.exports = {
 
     LoadArena(arenaName) {
         try {
-            loadedArenas.set(guildData.getGuildId(), JSON.parse(fs.readFileSync(guildData.getFilePath(`${arenaName}.json`), 'utf8')));
+            loadedArenas.set(guildData.getDataContextKey(), JSON.parse(fs.readFileSync(guildData.getFilePath(`${arenaName}.json`), 'utf8')));
         }
         catch (error) {
             const currentTime = new Date();
             console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Error loading ${arenaName}: \n${error}`);
         }
-        if (!this.ArenaIsValid(loadedArenas.get(guildData.getGuildId()))) {
+        if (!this.ArenaIsValid(loadedArenas.get(guildData.getDataContextKey()))) {
             const currentTime = new Date();
             console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Invalid properties. Reseting arena`);
             this.ResetArena();
@@ -74,13 +74,13 @@ module.exports = {
     },
 
     GetArena(arenaName = 'currentArena') {
-        if (loadedArenas.get(guildData.getGuildId()) === undefined)
+        if (loadedArenas.get(guildData.getDataContextKey()) === undefined)
             this.LoadArena(arenaName);
-        return loadedArenas.get(guildData.getGuildId());
+        return loadedArenas.get(guildData.getDataContextKey());
     },
 
     SaveArena(arenaName) {
-        const arena = loadedArenas.get(guildData.getGuildId());
+        const arena = loadedArenas.get(guildData.getDataContextKey());
         if (arena === undefined)
             return;
         const currentTime = new Date();
@@ -91,7 +91,7 @@ module.exports = {
     },
 
     ResetArena() {
-        loadedArenas.set(guildData.getGuildId(), {
+        loadedArenas.set(guildData.getDataContextKey(), {
             state: 'initialisation',
             turn: {
                 number: 0,

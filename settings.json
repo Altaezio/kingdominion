@@ -1,5 +1,7 @@
 {
     "locale": "fr",
     "emptyTile": "⬛",
-    "maxFightersPerUser": 1
+    "maxFightersPerUser": 1,
+    "automatedSeasonEnabled": false,
+    "automatedSeasonErrorChannelId": null
 }

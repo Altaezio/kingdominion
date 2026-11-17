@@ -103,3 +103,13 @@ test('survey pool IDs map to loaded modifiers and unknown IDs are rejected', () 
         modifierPool.SelectModifiersForSurvey = originalSelectModifiersForSurvey;
     }
 });
+
+test('random survey selection returns loaded non-default modifiers', () => {
+    const modifiers = modifierManager.SelectRandomModifiersForSurvey(5, () => 0);
+
+    assert.equal(modifiers.length, 5);
+    assert.equal(new Set(modifiers.map(modifier => modifier.id)).size, 5);
+    assert.ok(modifiers.every(modifier =>
+        !modifierPool.GetDefaultModifierIds().includes(modifier.id)
+    ));
+});

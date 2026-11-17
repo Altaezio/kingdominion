@@ -64,6 +64,17 @@ Guild data is stored separately under `data/guilds/<guildId>/`, including fighte
 Guild-specific settings belong in `data/guilds/<guildId>/settings.json`. Set `detailedLogsChannelId` for all detailed combat events, `importantLogsChannelId` for successful attacks and deaths, `reportChannelId` for the final combat report, and `surveyChannelId` for surveys. Unset combat log channel IDs fall back to the channel where `/run`, `/pause`, or `/test-combat` was invoked; an unset `surveyChannelId` falls back to the channel where `/run` was invoked.
 The final report lists each death with its turn and killer, followed by the winner (or a draw) and the number of turns played.
 
+An automated integration season can be enabled in a guild's `settings.json`:
+
+```json
+{
+  "automatedSeasonEnabled": true,
+  "automatedSeasonErrorChannelId": "YOUR_ERROR_CHANNEL_ID"
+}
+```
+
+The season uses isolated persistent data under `data/automatedSeasons/<guildId>/`, so it can run alongside normal fights without replacing that guild's fighters or arena. It creates eight synthetic fighters (two teams of four); existing test-season data is archived before initialization, and each completed season is archived under `data/automatedSeasons/<guildId>/archives/`. When the bot starts, it schedules enabled seasons for 09:00 in the bot host's local timezone. Each daily run performs 4–6 no-delay fights followed by an automatic random-choice modifier survey, then starts a fresh season after seven completed daily cycles. Incomplete cycles resume from persisted progress after a restart. Failures are sent to `automatedSeasonErrorChannelId`; if delivery also fails, both errors are logged.
+
 The `/run` confirmation is posted publicly in the channel where the command was invoked.
 If that guild already has a game schedule, `/run` reports that it is already scheduled without replacing the existing schedule.
 Scheduled weekday combats wait 30 minutes between turns and 30 seconds between actions.
@@ -74,6 +85,8 @@ Run options are saved with the arena, so paused or interrupted combats resume wi
 When a survey closes, fighters without a vote are assigned a random available survey modifier. Players joining after completed surveys can use `/join` to catch up with base modifiers only, random choices, or one choice from each missed survey. The prompt is skipped when there are no completed surveys to catch up on. Catch-up choices and validation errors are private; successful fighter creation is announced publicly in the command's channel.
 
 Players can use `/retire` to retire a fighter. Its record and statistics are preserved, but it no longer counts toward the active fighter limit or receives future survey modifiers or combat slots. A retired fighter already in a fight remains there until the fight ends.
+
+When `/join` successfully creates a fighter, the bot also assigns the existing **Kingdominion** role to the joining member. The bot needs the Manage Roles permission, and the Kingdominion role must be below the bot's highest role in the server hierarchy.
 
 Players can use `/rename` to change the name and icon of an active fighter. The announcement is public, and `/fighter-history` lets anyone look up previous names and icons.
 

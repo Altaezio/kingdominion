@@ -31,6 +31,8 @@ test('guildData initializes isolated default settings and persisted files', asyn
             locale: 'fr',
             emptyTile: '⬛',
             maxFightersPerUser: 1,
+            automatedSeasonEnabled: false,
+            automatedSeasonErrorChannelId: null,
         });
         assert.equal(guildData.getFilePath('custom.json'), path.join(guildDirectory, 'custom.json'));
 
@@ -62,6 +64,35 @@ test('guildData initializes isolated default settings and persisted files', asyn
     });
 
     assert.equal(result, 'guild callback result');
+});
+
+test('automated season storage is isolated and nested guild access keeps its context', async t => {
+    const guildId = `908${Date.now()}${Math.floor(Math.random() * 1000000)}`;
+    const dataRoot = path.join(__dirname, '..', 'data');
+    const guildDirectory = path.join(dataRoot, 'guilds', guildId);
+    const seasonDirectory = path.join(dataRoot, 'automatedSeasons', guildId);
+    t.after(() => {
+        fs.rmSync(guildDirectory, { recursive: true, force: true });
+        fs.rmSync(seasonDirectory, { recursive: true, force: true });
+    });
+
+    await guildData.run(guildId, async () => {
+        const normalFighterPath = guildData.getFilePath('fighters.json');
+        assert.equal(normalFighterPath, path.join(guildDirectory, 'fighters.json'));
+
+        await guildData.runAutomatedSeason(guildId, async () => {
+            const seasonFighterPath = guildData.getFilePath('fighters.json');
+            assert.equal(seasonFighterPath, path.join(seasonDirectory, 'fighters.json'));
+            assert.equal(guildData.getDataContextKey(), seasonDirectory);
+            assert.equal(
+                await guildData.run(guildId, () => guildData.getFilePath('fighters.json')),
+                seasonFighterPath
+            );
+        });
+
+        assert.equal(guildData.getDataContextKey(), guildDirectory);
+        assert.equal(guildData.getFilePath('fighters.json'), normalFighterPath);
+    });
 });
 
 test('guildData migrates legacy settings, files, surveys, and users without touching real files', () => {

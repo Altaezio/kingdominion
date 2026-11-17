@@ -3,6 +3,17 @@ const {
     SlashCommandBuilder,
 } = require('discord.js');
 const joinModifierChoices = require('../../source/discord/joinModifierChoices.js');
+const kingdominionRole = require('../../source/discord/kingdominionRole.js');
+
+async function addKingdominionRole(interaction) {
+    const role = kingdominionRole.GetKingdominionRole(interaction.guild);
+    if (!role)
+        throw new Error('Required role "Kingdominion" was not found in this server');
+
+    const member = await interaction.guild.members.fetch(interaction.user.id);
+    if (!member.roles.cache.has(role.id))
+        await member.roles.add(role);
+}
 
 module.exports = {
     category: 'kingdominion',
@@ -80,6 +91,7 @@ module.exports = {
             return;
         }
 
+        await addKingdominionRole(interaction);
         const newFighter = barracks.CreateFighter(fighterName, icon, user.id, {
             modifierMode,
             modifierChoices,

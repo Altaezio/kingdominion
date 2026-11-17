@@ -31,6 +31,7 @@ test('finished arena is preserved until the next combat starts', async () => {
     const savedArenas = [];
     let resetCount = 0;
     let turnCount = 0;
+    const loggedMessages = [];
 
     function mockModule(modulePath, exports) {
         require.cache[modulePath] = {
@@ -91,7 +92,9 @@ test('finished arena is preserved until the next combat starts', async () => {
             arena.fighterData[2].isOutOfCombat = true;
         };
         const output = {
-            async log() {},
+            async log(message, options) {
+                loggedMessages.push({ message, options });
+            },
             async sendError(error) {
                 throw new Error(error);
             },
@@ -107,6 +110,7 @@ test('finished arena is preserved until the next combat starts', async () => {
         assert.equal(completedArena.arena.state, 'finished');
         assert.notDeepEqual(completedArena.arena.map, {});
         assert.ok(savedArenas.some(saved => saved.name !== 'currentArena' && saved.arena.state === 'finished'));
+        assert.ok(loggedMessages.some(entry => entry.options?.mentionKingdominion));
 
         await gameEngine.RunCombat(output, undefined, { turnDelaySeconds: 0 });
 

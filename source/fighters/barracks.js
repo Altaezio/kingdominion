@@ -4,7 +4,7 @@ const modifierPool = require('../modifiers/modifierPool.js');
 const loadedFighterHolders = new Map();
 
 function getLoadedFighterHolder() {
-    return loadedFighterHolders.get(guildData.getGuildId());
+    return loadedFighterHolders.get(guildData.getDataContextKey());
 }
 
 module.exports = {
@@ -104,7 +104,7 @@ module.exports = {
 
     LoadAllFighters() {
         const fighterHolder = JSON.parse(fs.readFileSync(guildData.getFilePath('fighters.json'), 'utf8'));
-        loadedFighterHolders.set(guildData.getGuildId(), fighterHolder);
+        loadedFighterHolders.set(guildData.getDataContextKey(), fighterHolder);
         {
             const currentTime = new Date();
             console.log('[' + currentTime.toLocaleString('fr-FR') + `]: ${Object.keys(fighterHolder.allFighters).length} fighters loaded for guild ${guildData.getGuildId()}`);

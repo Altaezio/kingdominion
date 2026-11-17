@@ -1,6 +1,4 @@
 # TODOs:
-- have an ongoing local integration fight with random choices to exercise modifier interactions and catch regressions
-- add the kindominier role to everyone who /join
 
 ## Later
 - Have non optimal actions still returned with very low weight (for more randomness and unpredictability ?)
@@ -21,6 +19,8 @@
 - attack d'opportunité
 
 ## Done
+- add the Kingdominion role to members when they successfully /join
+- run an opt-in automated integration season with 4–6 no-delay fights and a random survey daily, archive each seven-day season, and report failures to a configured Discord channel
 - run a persistent local combat without Discord output using a test guild's saved data
 - go through current tests to find edge cases
 - movement commands respect map bounds and do not suggest moves outside the arena

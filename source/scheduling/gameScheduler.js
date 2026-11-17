@@ -1,6 +1,7 @@
 const schedule = require('node-schedule');
 const guildData = require('../persistence/guildData.js');
 const discordGameAdapter = require('../discord/discordGameAdapter.js');
+const automatedSeason = require('../combat/automatedSeason.js');
 
 async function startModifierSurvey(client, surveyChannelId) {
 	const surveyManager = require('../modifiers/modifierSurvey.js');
@@ -70,6 +71,29 @@ module.exports = {
 
 		schedule.scheduleJob(`closeModifierSurvey:${guildId}`, '0 20 * * 0', async () => {
 			await guildData.run(guildId, () => closeModifierSurvey(client));
+		});
+		return true;
+	},
+
+	ScheduleAutomatedSeason(client, guildId, settings) {
+		if (settings.automatedSeasonEnabled !== true)
+			return false;
+		if (typeof settings.automatedSeasonErrorChannelId !== 'string' ||
+			settings.automatedSeasonErrorChannelId.length === 0) {
+			throw new Error('automatedSeasonErrorChannelId must be configured for automated seasons');
+		}
+
+		const jobName = `automatedSeason:${guildId}`;
+		if (schedule.scheduledJobs[jobName])
+			return false;
+
+		schedule.scheduleJob(jobName, '0 9 * * *', async () => {
+			try {
+				await automatedSeason.RunDailyCycle(client, guildId);
+			}
+			catch (error) {
+				console.error(`Automated season failed for guild ${guildId}:`, error);
+			}
 		});
 		return true;
 	},

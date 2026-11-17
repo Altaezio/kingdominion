@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const guildData = require('../persistence/guildData.js');
 const modifierPool = require('./modifierPool.js');
 const modifierLocalizations = require('./modifierLocalizations.js');
+const { GetKingdominionRoleMention } = require('../discord/kingdominionRole.js');
 const {
     ActionRowBuilder,
     StringSelectMenuBuilder,
@@ -34,9 +35,9 @@ module.exports = {
         return loadSurvey();
     },
 
-    CreateSurvey(modifierIds) {
+    CreateSurvey(modifierIds, id = String(Date.now())) {
         const survey = {
-            id: String(Date.now()),
+            id,
             modifierIds: modifierIds,
             votes: {},
             status: 'open',
@@ -54,7 +55,7 @@ module.exports = {
 
         const modifierIds = modifierManager.SelectModifiersForSurvey(5).map(modifier => modifier.id);
         const survey = this.CreateSurvey(modifierIds);
-        const message = await channel.send(this.BuildMessage(survey, modifierManager));
+        const message = await channel.send(this.BuildMessage(survey, modifierManager, channel));
         this.SetMessageLocation(survey.id, channel.id, message.id);
         return survey;
     },
@@ -68,8 +69,11 @@ module.exports = {
         saveSurvey(survey);
     },
 
-    BuildMessage(survey, modifierManager) {
+    BuildMessage(survey, modifierManager, channel) {
         const locale = guildData.getSettings().locale;
+        const roleMention = survey.status === 'open'
+            ? GetKingdominionRoleMention(channel?.guild)
+            : undefined;
         const options = survey.modifierIds.map(modifierId => {
             const modifier = modifierManager.GetModifier(modifierId);
             return new StringSelectMenuOptionBuilder()
@@ -89,9 +93,10 @@ module.exports = {
             .map(modifierId => `${modifierLocalizations.GetName(modifierId, locale)}: ${voteCounts[modifierId]} vote(s)`)
             .join('\n');
         return {
-            content: survey.status === 'open'
+            content: `${roleMention ? `${roleMention.mention}\n` : ''}${survey.status === 'open'
                 ? `Vote pour le modificateur de ton combattant avant dimanche.\n\n${description}`
-                : `Sondage terminé.\n\n${description}`,
+                : `Sondage terminé.\n\n${description}`}`,
+            ...(roleMention ? { allowedMentions: roleMention.allowedMentions } : {}),
             components: [new ActionRowBuilder().addComponents(menu)],
         };
     },
@@ -107,15 +112,32 @@ module.exports = {
         return true;
     },
 
-    async CloseSurvey(barracks, modifierManager, channel, { random = Math.random } = {}) {
+    async CloseSurvey(barracks, modifierManager, channel, {
+        random = Math.random,
+        recordHistory = true,
+        fighterIds,
+    } = {}) {
         const survey = loadSurvey();
         if (!survey || survey.status !== 'open')
             return undefined;
 
         const fighterHolder = barracks.GetFighterHolder();
+        let includedFighterIds;
+        if (fighterIds !== undefined) {
+            if (!Array.isArray(fighterIds) ||
+                fighterIds.some(fighterId => typeof fighterId !== 'string' || fighterId.length === 0)) {
+                throw new TypeError('fighterIds must be an array of fighter IDs');
+            }
+            includedFighterIds = new Set(fighterIds);
+            for (const fighterId of includedFighterIds) {
+                if (!Object.hasOwn(fighterHolder.allFighters, fighterId))
+                    throw new Error(`Survey fighter ${fighterId} does not exist`);
+            }
+        }
         survey.autoAssignments ??= {};
         Object.values(fighterHolder.allFighters).forEach(fighter => {
-            if (fighter.isRetired ||
+            if ((includedFighterIds && !includedFighterIds.has(String(fighter.id))) ||
+                fighter.isRetired ||
                 survey.votes[fighter.id] !== undefined ||
                 survey.autoAssignments[fighter.id] !== undefined)
                 return;
@@ -139,7 +161,10 @@ module.exports = {
         };
         Object.entries(fighterModifierAssignments).forEach(([fighterId, modifierId]) => {
             const fighter = fighterHolder.allFighters[fighterId];
-            if (!fighter || fighter.isRetired || fighter.baseModifierIds.includes(modifierId))
+            if (!fighter ||
+                (includedFighterIds && !includedFighterIds.has(String(fighterId))) ||
+                fighter.isRetired ||
+                fighter.baseModifierIds.includes(modifierId))
                 return;
 
             const modifier = modifierManager.GetModifier(modifierId);
@@ -151,12 +176,13 @@ module.exports = {
             appliedModifiers.push({ fighterId, modifierId });
         });
         barracks.SaveFighters();
-        modifierPool.RecordCompletedSurvey(survey.id, survey.modifierIds);
+        if (recordHistory)
+            modifierPool.RecordCompletedSurvey(survey.id, survey.modifierIds);
         survey.status = 'closed';
         saveSurvey(survey);
         if (channel && survey.messageId) {
             const message = await channel.messages.fetch(survey.messageId);
-            await message.edit(this.BuildMessage(survey, modifierManager));
+            await message.edit(this.BuildMessage(survey, modifierManager, channel));
         }
         return { survey, appliedModifiers };
     },

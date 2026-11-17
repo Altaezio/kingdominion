@@ -152,10 +152,15 @@ test('/join announces a created fighter publicly and keeps its confirmation ephe
 
 	const replies = [];
 	const announcements = [];
+	const operations = [];
+	const role = { id: 'kingdominion-role', name: 'kingdominion' };
 	userHandler.GetLocalUserByDiscordUser = () => ({ id: 1 });
 	barracks.NameIsTaken = () => false;
 	barracks.GetFightersForUser = () => [];
-	barracks.CreateFighter = () => ({ icon: '🐉', name: 'New fighter' });
+	barracks.CreateFighter = () => {
+		operations.push('create-fighter');
+		return { icon: '🐉', name: 'New fighter' };
+	};
 	modifierManager.LoadModifiers = () => {};
 	modifierPool.GetSurveyHistory = () => [];
 	guildData.getSettings = () => ({ maxFightersPerUser: 1 });
@@ -166,6 +171,29 @@ test('/join announces a created fighter publicly and keeps its confirmation ephe
 		options: {
 			getString(name) {
 				return name === 'name' ? 'New fighter' : '🐉';
+			},
+		},
+		guild: {
+			roles: {
+				cache: {
+					find(predicate) {
+						return predicate(role) ? role : undefined;
+					},
+				},
+			},
+			members: {
+				async fetch(userId) {
+					assert.equal(userId, 'discord-user');
+					return {
+						roles: {
+							cache: { has: () => false },
+							async add(addedRole) {
+								assert.equal(addedRole, role);
+								operations.push('add-role');
+							},
+						},
+					};
+				},
 			},
 		},
 		channel: {
@@ -189,7 +217,67 @@ test('/join announces a created fighter publicly and keeps its confirmation ephe
 	assert.equal(replies[0].type, 'defer');
 	assert.equal(replies[0].flags, require('discord.js').MessageFlags.Ephemeral);
 	assert.match(announcements[0].content, /New fighter/);
+	assert.deepEqual(operations, ['add-role', 'create-fighter']);
 	assert.equal(replies.at(-1).type, 'edit');
 	assert.match(replies.at(-1).content, /announced in this channel/i);
 	assert.deepEqual(replies.at(-1).components, []);
+});
+
+test('/join does not create a fighter when the Kingdominion role is missing', async t => {
+	const original = {
+		getUser: userHandler.GetLocalUserByDiscordUser,
+		nameIsTaken: barracks.NameIsTaken,
+		getFighters: barracks.GetFightersForUser,
+		createFighter: barracks.CreateFighter,
+		loadModifiers: modifierManager.LoadModifiers,
+		getHistory: modifierPool.GetSurveyHistory,
+		getSettings: guildData.getSettings,
+	};
+	t.after(() => {
+		userHandler.GetLocalUserByDiscordUser = original.getUser;
+		barracks.NameIsTaken = original.nameIsTaken;
+		barracks.GetFightersForUser = original.getFighters;
+		barracks.CreateFighter = original.createFighter;
+		modifierManager.LoadModifiers = original.loadModifiers;
+		modifierPool.GetSurveyHistory = original.getHistory;
+		guildData.getSettings = original.getSettings;
+	});
+
+	let createCount = 0;
+	userHandler.GetLocalUserByDiscordUser = () => ({ id: 1 });
+	barracks.NameIsTaken = () => false;
+	barracks.GetFightersForUser = () => [];
+	barracks.CreateFighter = () => {
+		createCount++;
+	};
+	modifierManager.LoadModifiers = () => {};
+	modifierPool.GetSurveyHistory = () => [];
+	guildData.getSettings = () => ({ maxFightersPerUser: 1 });
+
+	const interaction = {
+		user: { id: 'discord-user' },
+		locale: 'en-US',
+		options: {
+			getString(name) {
+				return name === 'name' ? 'New fighter' : '🐉';
+			},
+		},
+		guild: {
+			roles: { cache: { find: () => undefined } },
+			members: {
+				fetch() {
+					throw new Error('Member fetch should not run without the role');
+				},
+			},
+		},
+		channel: { async send() {} },
+		async deferReply() {},
+		async editReply() {},
+	};
+
+	await assert.rejects(
+		joinCommand.execute(interaction),
+		/Required role "Kingdominion" was not found/
+	);
+	assert.equal(createCount, 0);
 });

@@ -22,7 +22,19 @@ test('Discord output localizes, records, and routes logs by channel', async t =>
     await guildData.run(guildId, async () => {
         arenaManager.ResetArena();
         const importantChannel = { async send(message) { sentMessages.push({ channel: 'important', ...message }); } };
-        const summaryChannel = { async send(message) { sentMessages.push({ channel: 'summary', ...message }); } };
+        const role = { id: 'kingdominion-role', name: 'Kingdominion' };
+        const summaryChannel = {
+            guild: {
+                roles: {
+                    cache: {
+                        find(predicate) {
+                            return predicate(role) ? role : undefined;
+                        },
+                    },
+                },
+            },
+            async send(message) { sentMessages.push({ channel: 'summary', ...message }); },
+        };
         const output = discordGameAdapter.CreateOutput({
             detail: channel,
             important: importantChannel,
@@ -33,14 +45,22 @@ test('Discord output localizes, records, and routes logs by channel', async t =>
         await output.log({ key: 'beginningOfTurn' }, { sendToChannel: false });
         await output.log('A detail event', { channelLevel: 'detail', useConsole: false });
         await output.log('An important event', { channelLevel: 'important', useConsole: false });
-        await output.log('A report', { channelLevel: 'summary', useConsole: false });
+        await output.log('A report', {
+            channelLevel: 'summary',
+            mentionKingdominion: true,
+            useConsole: false,
+        });
         arenaManager.AppendSummaryEntry({ fighterId: 2, killerId: 1 }, 3);
 
         assert.deepEqual(sentMessages, [
             { content: 'Let the games begin! Seed: test-seed' },
             { content: 'A detail event' },
             { channel: 'important', content: 'An important event' },
-            { channel: 'summary', content: 'A report' },
+            {
+                channel: 'summary',
+                content: '<@&kingdominion-role>\nA report',
+                allowedMentions: { roles: ['kingdominion-role'] },
+            },
         ]);
         assert.deepEqual(arenaManager.GetArena().log.map(entry => entry.replace(/^\[[^\]]+\]: /, '')), [
             'Let the games begin! Seed: test-seed',

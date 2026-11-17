@@ -30,8 +30,18 @@ test('starting a survey selects directly without a separate pool read', async t 
 	await guildData.run(guildId, async () => {
 		const modifierManager = makeModifierManager();
 		const sentMessages = [];
+		const role = { id: 'kingdominion-role', name: 'Kingdominion' };
 		const channel = {
 			id: 'survey-channel',
+			guild: {
+				roles: {
+					cache: {
+						find(predicate) {
+							return predicate(role) ? role : undefined;
+						},
+					},
+				},
+			},
 			async send(message) {
 				sentMessages.push(message);
 				return { id: 'survey-message' };
@@ -42,6 +52,8 @@ test('starting a survey selects directly without a separate pool read', async t 
 
 		assert.equal(survey.modifierIds.length, 5);
 		assert.equal(sentMessages.length, 1);
+		assert.match(sentMessages[0].content, /^<@&kingdominion-role>\n/);
+		assert.deepEqual(sentMessages[0].allowedMentions, { roles: ['kingdominion-role'] });
 		assert.equal(modifierSurvey.GetCurrentSurvey().messageId, 'survey-message');
 	});
 });
@@ -77,24 +89,43 @@ test('survey messages show localized vote counts and disable voting after closur
 
 	await guildData.run(guildId, async () => {
 		const modifierManager = { GetModifier: id => ({ id }) };
+		const role = { id: 'kingdominion-role', name: 'Kingdominion' };
+		const channel = {
+			guild: {
+				roles: {
+					cache: {
+						find(predicate) {
+							return predicate(role) ? role : undefined;
+						},
+					},
+				},
+			},
+		};
 		const survey = {
 			id: 'localized-survey',
 			modifierIds: ['health', 'dodge'],
 			votes: { '1': 'health', '2': 'invalid-option' },
 			status: 'open',
 		};
-		const openMessage = modifierSurvey.BuildMessage(survey, modifierManager);
+		const openMessage = modifierSurvey.BuildMessage(survey, modifierManager, channel);
 		const openMenu = openMessage.components[0].toJSON().components[0];
 
+		assert.match(openMessage.content, /^<@&kingdominion-role>\n/);
+		assert.deepEqual(openMessage.allowedMentions, { roles: ['kingdominion-role'] });
 		assert.match(openMessage.content, /Vie: 1 vote\(s\)/);
 		assert.match(openMessage.content, /Esquive: 0 vote\(s\)/);
 		assert.equal(openMenu.custom_id, 'modifier-survey:localized-survey');
 		assert.equal(openMenu.disabled, false);
 		assert.deepEqual(openMenu.options.map(option => option.value), ['health', 'dodge']);
 
-		const closedMessage = modifierSurvey.BuildMessage({ ...survey, status: 'closed' }, modifierManager);
+		const closedMessage = modifierSurvey.BuildMessage(
+			{ ...survey, status: 'closed' },
+			modifierManager,
+			channel
+		);
 		const closedMenu = closedMessage.components[0].toJSON().components[0];
 		assert.match(closedMessage.content, /^Sondage terminé/);
+		assert.equal(closedMessage.allowedMentions, undefined);
 		assert.equal(closedMenu.disabled, true);
 	});
 });

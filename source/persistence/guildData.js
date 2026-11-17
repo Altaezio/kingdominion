@@ -5,6 +5,7 @@ const path = require('node:path');
 const guildContext = new AsyncLocalStorage();
 const dataRoot = path.join(__dirname, '..', '..', 'data');
 const guildsRoot = path.join(dataRoot, 'guilds');
+const automatedSeasonsRoot = path.join(dataRoot, 'automatedSeasons');
 const configPath = path.join(__dirname, '..', '..', 'config.json');
 const defaultSettings = require('../../settings.json');
 
@@ -24,7 +25,8 @@ function createEmptyArena() {
 }
 
 function getGuildId() {
-	const guildId = guildContext.getStore();
+	const context = guildContext.getStore();
+	const guildId = context && typeof context === 'object' ? context.guildId : context;
 	if (!guildId)
 		throw new Error('Guild data accessed outside a Discord guild context');
 	return guildId;
@@ -33,17 +35,21 @@ function getGuildId() {
 function getGuildDirectory(guildId = getGuildId()) {
 	if (!/^\d+$/.test(guildId))
 		throw new Error(`Invalid Discord guild ID: ${guildId}`);
+	const context = guildContext.getStore();
+	if (context && typeof context === 'object' && context.guildId === guildId)
+		return context.directory;
 	return path.join(guildsRoot, guildId);
 }
 
-function ensureGuildData(guildId = getGuildId()) {
-	const guildDirectory = getGuildDirectory(guildId);
+function ensureGuildData(guildId = getGuildId(), guildDirectory = getGuildDirectory(guildId)) {
+	if (!/^\d+$/.test(guildId))
+		throw new Error(`Invalid Discord guild ID: ${guildId}`);
 	fs.mkdirSync(guildDirectory, { recursive: true });
 
 	const config = fs.existsSync(configPath)
 		? JSON.parse(fs.readFileSync(configPath, 'utf8'))
 		: {};
-	const isLegacyGuild = guildId === config.guildId;
+	const isLegacyGuild = guildDirectory === path.join(guildsRoot, guildId) && guildId === config.guildId;
 	const settingsPath = path.join(guildDirectory, 'settings.json');
 	if (!fs.existsSync(settingsPath)) {
 		const settings = isLegacyGuild
@@ -52,6 +58,8 @@ function ensureGuildData(guildId = getGuildId()) {
 				locale: defaultSettings.locale,
 				emptyTile: defaultSettings.emptyTile,
 				maxFightersPerUser: defaultSettings.maxFightersPerUser,
+				automatedSeasonEnabled: defaultSettings.automatedSeasonEnabled,
+				automatedSeasonErrorChannelId: defaultSettings.automatedSeasonErrorChannelId,
 			};
 		fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 4));
 	}
@@ -93,11 +101,28 @@ module.exports = {
 	run(guildId, callback) {
 		if (!guildId)
 			throw new Error('This command can only be used in a Discord server');
-		ensureGuildData(guildId);
-		return guildContext.run(guildId, callback);
+		const currentContext = guildContext.getStore();
+		const directory = currentContext && typeof currentContext === 'object' &&
+			currentContext.guildId === guildId
+			? currentContext.directory
+			: path.join(guildsRoot, guildId);
+		ensureGuildData(guildId, directory);
+		return guildContext.run({ guildId, directory }, callback);
+	},
+
+	runAutomatedSeason(guildId, callback) {
+		if (!guildId)
+			throw new Error('This command can only be used in a Discord server');
+		const directory = path.join(automatedSeasonsRoot, guildId);
+		ensureGuildData(guildId, directory);
+		return guildContext.run({ guildId, directory }, callback);
 	},
 
 	getGuildId,
+
+	getDataContextKey() {
+		return getGuildDirectory();
+	},
 
 	getFilePath(filename) {
 		return path.join(ensureGuildData(), filename);
