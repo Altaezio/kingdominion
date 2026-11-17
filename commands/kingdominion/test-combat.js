@@ -24,6 +24,6 @@ module.exports = {
             turnDelaySeconds: 0,
             actionDelaySeconds: 0,
             debug: true,
-        });
+        }, { forceSingleChannel: true });
     }
 };

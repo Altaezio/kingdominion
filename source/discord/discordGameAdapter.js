@@ -76,8 +76,9 @@ function getCombatChannels(channel, settings) {
 module.exports = {
 	CreateOutput: createOutput,
 
-	RunCombat(channel, seed, options) {
+	RunCombat(channel, seed, options, { forceSingleChannel = false } = {}) {
 		const settings = guildData.getSettings();
-		return gameEngine.RunCombat(createOutput(getCombatChannels(channel, settings), settings.locale), seed, options);
+		const channels = forceSingleChannel ? channel : getCombatChannels(channel, settings);
+		return gameEngine.RunCombat(createOutput(channels, settings.locale), seed, options);
 	},
 };

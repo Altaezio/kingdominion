@@ -189,3 +189,61 @@ test('RunCombat routes configured channel levels and rejects unavailable configu
         /Configured reportChannelId channel 'missing' is unavailable/
     );
 });
+
+test('RunCombat can route every test-combat message to one channel despite normal log settings', async t => {
+    const original = {
+        getSettings: guildData.getSettings,
+        runCombat: gameEngine.RunCombat,
+        appendLogEntry: arenaManager.AppendLogEntry,
+    };
+    t.after(() => {
+        guildData.getSettings = original.getSettings;
+        gameEngine.RunCombat = original.runCombat;
+        arenaManager.AppendLogEntry = original.appendLogEntry;
+    });
+
+    const sent = { detail: [], important: [], summary: [], test: [] };
+    const createChannel = name => ({
+        async send(message) {
+            sent[name].push(message);
+        },
+    });
+    const channels = new Map([
+        ['detail', createChannel('detail')],
+        ['important', createChannel('important')],
+        ['summary', createChannel('summary')],
+    ]);
+    const testChannel = {
+        ...createChannel('test'),
+        client: { channels: { cache: channels } },
+    };
+    guildData.getSettings = () => ({
+        locale: 'en-US',
+        detailedLogsChannelId: 'detail',
+        importantLogsChannelId: 'important',
+        reportChannelId: 'summary',
+    });
+    arenaManager.AppendLogEntry = () => {};
+    let output;
+    gameEngine.RunCombat = receivedOutput => {
+        output = receivedOutput;
+    };
+
+    discordGameAdapter.RunCombat(testChannel, 'seed', {}, { forceSingleChannel: true });
+    await output.log('A detail message', { channelLevel: 'detail', useConsole: false });
+    await output.log('An important message', { channelLevel: 'important', useConsole: false });
+    await output.log('A report', { channelLevel: 'summary', useConsole: false });
+    await output.sendError('A combat error');
+
+    assert.deepEqual(sent, {
+        detail: [],
+        important: [],
+        summary: [],
+        test: [
+            { content: 'A detail message' },
+            { content: 'An important message' },
+            { content: 'A report' },
+            'A combat error',
+        ],
+    });
+});

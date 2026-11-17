@@ -44,6 +44,7 @@ test('/test-combat starts a zero-delay debug fight without persisting fighter st
             actionDelaySeconds: 0,
             debug: true,
         },
+        { forceSingleChannel: true },
     ]);
 });
 
