@@ -65,3 +65,100 @@ test('missed-survey catch-up offers mode buttons then one menu per survey', asyn
     assert.match(prompts[2].content, /survey 2 of 2/i);
     assert.equal(deferUpdates.length, 3);
 });
+
+test('missed-survey catch-up accepts base-only and random modes without prompting for choices', async () => {
+    for (const mode of ['none', 'random']) {
+        const prompts = [];
+        let deferCount = 0;
+        const interaction = {
+            id: `join-${mode}`,
+            locale: 'en-US',
+            user: { id: 'user-1' },
+            async editReply(payload) {
+                prompts.push(payload);
+                return {
+                    async awaitMessageComponent(options) {
+                        const component = {
+                            customId: `join-modifier-mode:join-${mode}:${mode}`,
+                            user: { id: 'user-1' },
+                        };
+                        assert.equal(options.filter(component), true);
+                        assert.equal(options.filter({
+                            ...component,
+                            user: { id: 'another-user' },
+                        }), false);
+                        return {
+                            ...component,
+                            async deferUpdate() {
+                                deferCount++;
+                            },
+                        };
+                    },
+                };
+            },
+        };
+
+        const result = await joinModifierChoices.ChooseMissedSurveyModifiers(
+            interaction,
+            [{ id: 'missed', modifierIds: ['health'] }],
+            { GetModifier: id => ({ id }) }
+        );
+
+        assert.deepEqual(result, { mode, choices: [] });
+        assert.equal(prompts.length, 1);
+        assert.equal(deferCount, 1);
+    }
+});
+
+test('missed-survey catch-up clears its prompt when the interaction collector times out', async () => {
+    const prompts = [];
+    const interaction = {
+        id: 'join-timeout',
+        locale: 'en-US',
+        user: { id: 'user-1' },
+        async editReply(payload) {
+            prompts.push(payload);
+            return {
+                async awaitMessageComponent(options) {
+                    assert.equal(options.filter({
+                        customId: 'join-modifier-mode:join-timeout:none',
+                        user: { id: 'user-1' },
+                    }), true);
+                    const error = new Error('Interaction timed out');
+                    error.code = 'InteractionCollectorError';
+                    throw error;
+                },
+            };
+        },
+    };
+
+    const result = await joinModifierChoices.ChooseMissedSurveyModifiers(
+        interaction,
+        [],
+        { GetModifier: id => ({ id }) }
+    );
+
+    assert.equal(result, undefined);
+    assert.match(prompts[1].content, /time expired/i);
+    assert.deepEqual(prompts[1].components, []);
+});
+
+test('missed-survey catch-up rethrows errors other than collector timeouts', async () => {
+    const interaction = {
+        id: 'join-error',
+        locale: 'en-US',
+        user: { id: 'user-1' },
+        async editReply() {
+            return {
+                async awaitMessageComponent() {
+                    throw new Error('unexpected collector failure');
+                },
+            };
+        },
+    };
+
+    await assert.rejects(
+        joinModifierChoices.ChooseMissedSurveyModifiers(interaction, [], { GetModifier: id => ({ id }) }),
+        /unexpected collector failure/
+    );
+});

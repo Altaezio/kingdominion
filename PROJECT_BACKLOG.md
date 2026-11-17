@@ -12,7 +12,8 @@
  - premade map
  - generated maps ?
 - Suggesteur de Mod
-- Level up des mods
+- Level up des mods for the winner of the week
+- anyone who won a match can disable a modifier
 
 ## Modifier ideas
 - effect inFire (how different from poison ?)

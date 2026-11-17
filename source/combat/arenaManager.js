@@ -44,6 +44,7 @@ module.exports = {
             !arena.hasOwnProperty('fighterData') ||
             !arena.hasOwnProperty('log') ||
             !arena.hasOwnProperty('turn') ||
+            !arena.turn ||
             !arena.turn.hasOwnProperty('number') ||
             !arena.turn.hasOwnProperty('turnOrder') ||
             !arena.turn.hasOwnProperty('currentTurnTakerInd')) {

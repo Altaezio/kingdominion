@@ -2,8 +2,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { MessageFlags } = require('discord.js');
 const arenaManager = require('../source/combat/arenaManager.js');
 const discordGameAdapter = require('../source/discord/discordGameAdapter.js');
+const gameEngine = require('../source/combat/gameEngine.js');
 const guildData = require('../source/persistence/guildData.js');
 
 test('Discord output localizes, records, and routes logs by channel', async t => {
@@ -50,4 +52,120 @@ test('Discord output localizes, records, and routes logs by channel', async t =>
         assert.ok(arenaManager.GetArena().log.every(entry => /^\[[^\]]+\]: /.test(entry)));
         assert.deepEqual(arenaManager.GetArena().summaryLog, [{ fighterId: 2, killerId: 1, turn: 3 }]);
     });
+});
+
+test('Discord output localizes French messages, sends ephemeral logs, and reports errors to the fallback', async t => {
+    const originalAppendLogEntry = arenaManager.AppendLogEntry;
+    const logEntries = [];
+    t.after(() => {
+        arenaManager.AppendLogEntry = originalAppendLogEntry;
+    });
+    arenaManager.AppendLogEntry = entry => logEntries.push(entry);
+
+    const sentMessages = [];
+    const detailChannel = {
+        async send(message) {
+            sentMessages.push({ channel: 'detail', message });
+        },
+    };
+    const importantChannel = {
+        async send(message) {
+            sentMessages.push({ channel: 'important', message });
+        },
+    };
+    const output = discordGameAdapter.CreateOutput({
+        detail: detailChannel,
+        important: importantChannel,
+    }, 'fr-FR');
+
+    await output.log({ fr: 'Combat commencé', en: 'Combat started' }, {
+        channelLevel: 'important',
+        ephemeral: true,
+        useConsole: false,
+    });
+    await output.log('Only recorded', { sendToChannel: false, useConsole: false });
+    await output.sendError({ content: 'Failure details' });
+
+    assert.deepEqual(sentMessages, [
+        {
+            channel: 'important',
+            message: { content: 'Combat commencé', flags: MessageFlags.Ephemeral },
+        },
+        { channel: 'detail', message: { content: 'Failure details' } },
+    ]);
+    assert.equal(logEntries.length, 2);
+    assert.match(logEntries[0], /Combat commencé$/);
+    assert.match(logEntries[1], /Only recorded$/);
+});
+
+test('Discord output rejects invalid messages, channel levels, and missing error fallbacks', async () => {
+    const output = discordGameAdapter.CreateOutput(undefined, 'en-US');
+    await assert.rejects(output.log(null), TypeError);
+    await assert.rejects(output.log('message', { channelLevel: 'unknown' }), RangeError);
+    assert.throws(() => output.sendError('failure'), /No combat log channel is available/);
+});
+
+test('RunCombat routes configured channel levels and rejects unavailable configured channels', async t => {
+    const original = {
+        getSettings: guildData.getSettings,
+        runCombat: gameEngine.RunCombat,
+        appendLogEntry: arenaManager.AppendLogEntry,
+    };
+    t.after(() => {
+        guildData.getSettings = original.getSettings;
+        gameEngine.RunCombat = original.runCombat;
+        arenaManager.AppendLogEntry = original.appendLogEntry;
+    });
+
+    const settings = {
+        locale: 'fr-FR',
+        detailedLogsChannelId: 'detail',
+        importantLogsChannelId: 'important',
+        reportChannelId: 'summary',
+    };
+    const sent = { detail: [], important: [], summary: [], fallback: [] };
+    const createChannel = name => ({
+        async send(message) {
+            sent[name].push(message);
+        },
+    });
+    const configuredChannels = new Map([
+        ['detail', createChannel('detail')],
+        ['important', createChannel('important')],
+        ['summary', createChannel('summary')],
+    ]);
+    const invocationChannel = {
+        async send(message) {
+            sent.fallback.push(message);
+        },
+        client: { channels: { cache: configuredChannels } },
+    };
+    const appendedLogs = [];
+    let engineArgs;
+    guildData.getSettings = () => settings;
+    arenaManager.AppendLogEntry = entry => appendedLogs.push(entry);
+    gameEngine.RunCombat = (...args) => {
+        engineArgs = args;
+        return 'combat-result';
+    };
+
+    const options = { debug: true };
+    assert.equal(discordGameAdapter.RunCombat(invocationChannel, 'seed', options), 'combat-result');
+    assert.equal(engineArgs[1], 'seed');
+    assert.strictEqual(engineArgs[2], options);
+    await engineArgs[0].log({ fr: 'Détail', en: 'Detail' }, { channelLevel: 'detail', useConsole: false });
+    await engineArgs[0].log({ fr: 'Important', en: 'Important' }, { channelLevel: 'important', useConsole: false });
+    await engineArgs[0].log({ fr: 'Résumé', en: 'Summary' }, { channelLevel: 'summary', useConsole: false });
+
+    assert.deepEqual(sent.detail, [{ content: 'Détail' }]);
+    assert.deepEqual(sent.important, [{ content: 'Important' }]);
+    assert.deepEqual(sent.summary, [{ content: 'Résumé' }]);
+    assert.deepEqual(sent.fallback, []);
+    assert.equal(appendedLogs.length, 3);
+
+    settings.reportChannelId = 'missing';
+    assert.throws(
+        () => discordGameAdapter.RunCombat(invocationChannel, 'seed', options),
+        /Configured reportChannelId channel 'missing' is unavailable/
+    );
 });
