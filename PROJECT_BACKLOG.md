@@ -1,5 +1,5 @@
 # TODOs:
-- have a system to run locally a fight without Discord to test basic commands and stuff (integration testing) (paving for continuous testing fight to catch bugs and wrong behaviour)
+- have an ongoing local integration fight with random choices to exercise modifier interactions and catch regressions
 - add the kindominier role to everyone who /join
 
 ## Later
@@ -21,6 +21,7 @@
 - attack d'opportunité
 
 ## Done
+- run a persistent local combat without Discord output using a test guild's saved data
 - go through current tests to find edge cases
 - movement commands respect map bounds and do not suggest moves outside the arena
 - track who killed who and save the number of kills

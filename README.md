@@ -89,6 +89,14 @@ Run the test suite with:
 npm test
 ```
 
+Run a real combat locally without Discord output:
+
+```sh
+npm run combat:local -- <guildId> [seed] [--resume]
+```
+
+The runner uses and updates the persistent files in `data/guilds/<guildId>/`, prints combat logs to the console, and runs without turn or action delays. Use a test guild whose local data contains at least two eligible fighters; do not run it against production guild data. An optional seed makes a new fight reproducible; use `--resume` to continue a paused fight without changing its saved seed.
+
 Create a modifier and its starter test with:
 
 ```sh

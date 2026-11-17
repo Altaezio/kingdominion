@@ -2,7 +2,7 @@ const { MessageFlags } = require('discord.js');
 const arenaManager = require('../combat/arenaManager.js');
 const gameEngine = require('../combat/gameEngine.js');
 const guildData = require('../persistence/guildData.js');
-const { GetLogText } = require('../combat/logTexts.js');
+const { GetLocalizedLogMessage } = require('../combat/logTexts.js');
 
 function createOutput(channels, locale) {
 	const isSingleChannel = typeof channels?.send === 'function';
@@ -18,19 +18,7 @@ function createOutput(channels, locale) {
 			if (!['detail', 'important', 'summary'].includes(channelLevel))
 				throw new RangeError(`Unsupported combat log channel: ${channelLevel}`);
 
-			let localizedMessage;
-			if (typeof message === 'string') {
-				localizedMessage = message;
-			}
-			else if (message?.key) {
-				localizedMessage = GetLogText(message.key, message.values)[locale?.toLowerCase().startsWith('fr') ? 'fr' : 'en'];
-			}
-			else if (message && typeof message === 'object') {
-				localizedMessage = message[locale?.toLowerCase().startsWith('fr') ? 'fr' : 'en'];
-			}
-			else {
-				throw new TypeError('Game log message must be a string, localization object, or log descriptor');
-			}
+			const localizedMessage = GetLocalizedLogMessage(message, locale);
 
 			const timestampedMessage = `[${new Date().toLocaleString('fr-FR')}]: ${localizedMessage}`;
 			arenaManager.AppendLogEntry(timestampedMessage);

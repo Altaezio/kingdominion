@@ -251,6 +251,7 @@ module.exports = {
         if (failSafe == 0) {
             arena.paused = true;
             console.error('[' + currentTime.toLocaleString('fr-FR') + `]: Too many turn loop (increase fail safe if trigger in normal conditions)`);
+            arenaManager.SaveArena('currentArena');
             await output.sendError(`Combat mis en pause: trop de boucles. \`/stop\` pour arrêter ce combat`);
         }
     },

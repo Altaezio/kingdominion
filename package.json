@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "combat:local": "node scripts/run-local-combat.js",
     "create-modifier": "node scripts/create-modifier.js"
   },
   "type": "commonjs",

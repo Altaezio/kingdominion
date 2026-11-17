@@ -37,6 +37,17 @@ function GetLogDescriptor(key, values = {}) {
 	return { key, values };
 }
 
+function GetLocalizedLogMessage(message, locale) {
+	const language = locale?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+	if (typeof message === 'string')
+		return message;
+	if (message?.key)
+		return GetLogText(message.key, message.values)[language];
+	if (message && typeof message === 'object')
+		return message[language];
+	throw new TypeError('Game log message must be a string, localization object, or log descriptor');
+}
+
 function GetCombatReport({ deaths, winners, turns }) {
 	const localized = GetLogText('reportHeader');
 	for (const locale of Object.keys(localized)) {
@@ -66,4 +77,4 @@ function GetCombatReport({ deaths, winners, turns }) {
 	return localized;
 }
 
-module.exports = { GetLogText, GetLogDescriptor, GetCombatReport };
+module.exports = { GetLogText, GetLogDescriptor, GetLocalizedLogMessage, GetCombatReport };
