@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const modifierManager = require('../source/modifiers/modifierManager.js');
 const modifierLocalizations = require('../source/modifiers/modifierLocalizations.js');
+const modifierPool = require('../source/modifiers/modifierPool.js');
 
 test('all loaded modifiers have localized names and descriptions', () => {
     const modifiers = modifierManager.GetModifiers();
@@ -62,4 +63,43 @@ test('missing modifier translations are rejected', () => {
         () => modifierLocalizations.GetDescription('missing', 'en'),
         /Missing modifier description localization: missing/,
     );
+});
+
+test('modifier tag lookups include inherited tags and handle missing modifiers', () => {
+    const physicalModifiers = modifierManager.GetModifiersByTag('physical');
+    const damageModifiers = modifierManager.GetModifiersByTag('damage');
+
+    assert.ok(physicalModifiers.some(modifier => modifier.id === 'spinAttack'));
+    assert.ok(damageModifiers.some(modifier => modifier.id === 'spinAttack'));
+    assert.equal(modifierManager.HasModifierTag('spinAttack', 'damage'), true);
+    assert.equal(modifierManager.HasModifierTag('spinAttack', 'movement'), false);
+    assert.equal(modifierManager.HasModifierTag('notLoaded', 'damage'), false);
+    assert.deepEqual(modifierManager.GetModifiersByTag('notRegistered'), []);
+});
+
+test('survey pool IDs map to loaded modifiers and unknown IDs are rejected', () => {
+    const originalGetSurveyableModifierIds = modifierPool.GetSurveyableModifierIds;
+    const originalSelectModifiersForSurvey = modifierPool.SelectModifiersForSurvey;
+
+    try {
+        modifierPool.GetSurveyableModifierIds = () => ['health'];
+        modifierPool.SelectModifiersForSurvey = () => ['dash'];
+        assert.deepEqual(modifierManager.GetSurveyableModifiers(), [modifierManager.GetModifier('health')]);
+        assert.deepEqual(modifierManager.SelectModifiersForSurvey(1), [modifierManager.GetModifier('dash')]);
+
+        modifierPool.GetSurveyableModifierIds = () => ['notLoaded'];
+        modifierPool.SelectModifiersForSurvey = () => ['notLoaded'];
+        assert.throws(
+            () => modifierManager.GetSurveyableModifiers(),
+            /Survey pool contains unknown modifier: notLoaded/
+        );
+        assert.throws(
+            () => modifierManager.SelectModifiersForSurvey(1),
+            /Survey pool contains unknown modifier: notLoaded/
+        );
+    }
+    finally {
+        modifierPool.GetSurveyableModifierIds = originalGetSurveyableModifierIds;
+        modifierPool.SelectModifiersForSurvey = originalSelectModifiersForSurvey;
+    }
 });

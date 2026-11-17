@@ -80,3 +80,44 @@ test('spin attack executor can differ from the author and damage each target', (
     assert.ok(event.consequences.every(consequence => consequence.amount === 3));
     assert.ok(event.consequences.every(consequence => consequence.author === 'author'));
 });
+
+test('spin attack requests visible enemies and gathers only requested attack values', () => {
+    const info = {};
+    spinAttack.GatherWantedInfo(info);
+    assert.deepEqual(info, { visibleEnemies: [] });
+
+    const requestedInfo = { damage: undefined, reachMin: undefined, reachMax: undefined, currentHealth: 4 };
+    spinAttack.GatherInfo({}, 'attacker', {}, requestedInfo);
+    assert.deepEqual(requestedInfo, {
+        damage: 3,
+        reachMin: 1,
+        reachMax: 1,
+        currentHealth: 4,
+    });
+});
+
+test('spin attack ignores missed attacks and out-of-combat executors', () => {
+    const event = {
+        id: 'sendDamage',
+        modifierId: 'spinAttack',
+        executor: 'executor',
+        targets: ['target'],
+        amount: 3,
+        timing: 'during',
+        consequences: [],
+    };
+    const barrack = {
+        GetFighterHolder: () => ({
+            allFighters: { executor: { outOfCombat: false } },
+        }),
+    };
+
+    spinAttack.ProcessEvent(barrack, 'executor', {}, { ...event, isMissed: true });
+    assert.deepEqual(event.consequences, []);
+
+    barrack.GetFighterHolder = () => ({
+        allFighters: { executor: { outOfCombat: true } },
+    });
+    spinAttack.ProcessEvent(barrack, 'executor', {}, event);
+    assert.deepEqual(event.consequences, []);
+});

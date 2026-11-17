@@ -1,5 +1,4 @@
 # TODOs:
-- go through current tests to find edge cases
 - have a system to run locally a fight without Discord to test basic commands and stuff (integration testing) (paving for continuous testing fight to catch bugs and wrong behaviour)
 - add the kindominier role to everyone who /join
 
@@ -22,6 +21,7 @@
 - attack d'opportunité
 
 ## Done
+- go through current tests to find edge cases
 - movement commands respect map bounds and do not suggest moves outside the arena
 - track who killed who and save the number of kills
 - do not ask for moving instruction when you already have any action

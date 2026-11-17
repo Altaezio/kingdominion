@@ -7,6 +7,18 @@ const guildData = require('../source/persistence/guildData.js');
 const modifierPool = require('../source/modifiers/modifierPool.js');
 const modifierManager = require('../source/modifiers/modifierManager.js');
 
+test('default modifier IDs are returned as an independent copy', () => {
+    const firstCall = modifierPool.GetDefaultModifierIds();
+    firstCall.pop();
+
+    assert.deepEqual(modifierPool.GetDefaultModifierIds(), [
+        'health',
+        'vision',
+        'simpleAttack',
+        'simpleCrossMove',
+    ]);
+});
+
 test('survey choices are removed from the pool and used for new fighters', t => {
     const guildId = `903${Date.now()}${Math.floor(Math.random() * 1000000)}`;
     const guildDirectory = path.join(__dirname, '..', 'data', 'guilds', guildId);
@@ -74,6 +86,95 @@ test('survey choices are removed from the pool and used for new fighters', t => 
             }),
             /was not an option in survey/
         );
+        assert.throws(
+            () => modifierPool.GetNewFighterModifierIds(modifierIds, { mode: 'unknown' }),
+            /Unknown modifier catch-up mode: unknown/
+        );
+        assert.throws(
+            () => modifierPool.GetNewFighterModifierIds(modifierIds, { mode: 'choose', choices: ['modA'] }),
+            /Expected 2 survey choices, received 1/
+        );
+    });
+});
+
+test('open surveys and completed surveys are excluded from the available pool', t => {
+    const guildId = `907${Date.now()}${Math.floor(Math.random() * 1000000)}`;
+    const guildDirectory = path.join(__dirname, '..', 'data', 'guilds', guildId);
+    t.after(() => fs.rmSync(guildDirectory, { recursive: true, force: true }));
+
+    guildData.run(guildId, () => {
+        fs.mkdirSync(guildDirectory, { recursive: true });
+        fs.writeFileSync(
+            path.join(guildDirectory, 'surveyableModifierIds.json'),
+            JSON.stringify(['modA', 'modB', 'modC'])
+        );
+        fs.writeFileSync(
+            path.join(guildDirectory, 'modifierSurveyHistory.json'),
+            JSON.stringify({ surveys: [], consumedModifierIds: ['modA'] })
+        );
+        fs.writeFileSync(
+            path.join(guildDirectory, 'modifierSurvey.json'),
+            JSON.stringify({ status: 'open', modifierIds: ['modB'] })
+        );
+
+        const allModifierIds = ['health', 'modA', 'modB', 'modC', 'modD'];
+        assert.deepEqual(modifierPool.GetSurveyableModifierIds(allModifierIds), ['modC', 'modD']);
+
+        fs.writeFileSync(
+            path.join(guildDirectory, 'modifierSurvey.json'),
+            JSON.stringify({ status: 'closed', modifierIds: ['modB'] })
+        );
+        modifierPool.RecordCompletedSurvey('closed-survey', ['modB']);
+        assert.deepEqual(modifierPool.GetSurveyableModifierIds(allModifierIds), ['modC', 'modD']);
+    });
+});
+
+test('invalid persisted pool data and invalid survey selections fail explicitly', t => {
+    const guildId = `908${Date.now()}${Math.floor(Math.random() * 1000000)}`;
+    const guildDirectory = path.join(__dirname, '..', 'data', 'guilds', guildId);
+    t.after(() => fs.rmSync(guildDirectory, { recursive: true, force: true }));
+
+    guildData.run(guildId, () => {
+        fs.mkdirSync(guildDirectory, { recursive: true });
+        const historyPath = path.join(guildDirectory, 'modifierSurveyHistory.json');
+        const availablePath = path.join(guildDirectory, 'surveyableModifierIds.json');
+        const modifierIds = ['health', 'modA', 'modB'];
+
+        fs.writeFileSync(availablePath, JSON.stringify([5]));
+        assert.throws(
+            () => modifierPool.GetSurveyableModifierIds(modifierIds),
+            /surveyableModifierIds.json must contain only modifier IDs/
+        );
+
+        fs.writeFileSync(availablePath, JSON.stringify([]));
+        fs.writeFileSync(historyPath, JSON.stringify({ surveys: [], consumedModifierIds: [5] }));
+        assert.throws(
+            () => modifierPool.GetSurveyableModifierIds(modifierIds),
+            /consumedModifierIds must contain only modifier IDs/
+        );
+
+        fs.writeFileSync(historyPath, JSON.stringify({
+            surveys: [{ id: 5, modifierIds: ['modA'] }],
+            consumedModifierIds: [],
+        }));
+        assert.throws(
+            () => modifierPool.GetSurveyableModifierIds(modifierIds),
+            /contains an invalid survey entry/
+        );
+
+        fs.writeFileSync(historyPath, JSON.stringify({ surveys: [], consumedModifierIds: [] }));
+        assert.throws(
+            () => modifierPool.SelectModifiersForSurvey(modifierIds, 1, () => 1),
+            /Random source must return a value in the range \[0, 1\)/
+        );
+        assert.throws(
+            () => modifierPool.SelectModifiersForSurvey(modifierIds, 3, () => 0),
+            /Cannot select 3 survey modifiers: only 2 remain/
+        );
+
+        modifierPool.RecordCompletedSurvey('one', ['modA']);
+        modifierPool.RecordCompletedSurvey('one', ['modB']);
+        assert.deepEqual(modifierPool.GetSurveyHistory(), [{ id: 'one', modifierIds: ['modA'] }]);
     });
 });
 

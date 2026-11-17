@@ -117,3 +117,30 @@ test('dash cooldown decreases once on its executor beginning a turn', () => {
     });
     assert.equal(modifierData.cooldownTurnsRemaining, 0);
 });
+
+test('dash only starts its cooldown when movement succeeds and rejects unsupported directions', () => {
+    const { modifierData, arenaManager, barrack } = createContext();
+    arenaManager.MoveObjectXY = () => false;
+
+    modifier.ProcessEvent(barrack, 'fighter', arenaManager, {
+        id: 'moveInDirection',
+        modifierId: 'dash',
+        executor: 'fighter',
+        amount: 2,
+        direction: 'north',
+        timing: 'during',
+    });
+    assert.equal(modifierData.cooldownTurnsRemaining, 0);
+
+    assert.throws(
+        () => modifier.ProcessEvent(barrack, 'fighter', arenaManager, {
+            id: 'moveInDirection',
+            modifierId: 'dash',
+            executor: 'fighter',
+            amount: 2,
+            direction: 'up',
+            timing: 'during',
+        }),
+        /Unsupported dash direction: up/
+    );
+});
