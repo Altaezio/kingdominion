@@ -154,9 +154,15 @@ const localizations = {
         description: { fr: 'Commence un combat de test', en: 'Starts a test combat' },
         options: {
             seed: { fr: 'Seed du combat pour le rendre reproductible', en: 'Combat seed for reproducible results' },
+            'fighter-count': { fr: 'Nombre de combattants à créer', en: 'Number of fighters to create' },
+            random: { fr: 'Choisir aléatoirement le nombre de combattants', en: 'Randomize the fighter count' },
+            maximum: { fr: 'Nombre maximum de combattants', en: 'Maximum number of fighters' },
+            teams: { fr: 'Créer les combattants en équipes', en: 'Create fighters in teams' },
+            'team-count': { fr: 'Nombre d’équipes', en: 'Number of teams' },
         },
         responses: {
             starting: { fr: 'Démarrage d\'un combat', en: 'Starting one combat' },
+            invalidConfiguration: { fr: 'Configuration invalide : {error}', en: 'Invalid configuration: {error}' },
         },
     },
     ping: {

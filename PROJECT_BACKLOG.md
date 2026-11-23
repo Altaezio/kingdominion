@@ -1,4 +1,5 @@
 # TODOs:
+- have the fighters created for the test-combat being temporary
 
 ## Later
 - Have non optimal actions still returned with very low weight (for more randomness and unpredictability ?)
@@ -19,6 +20,7 @@
 - attack d'opportunité
 
 ## Done
+- have the test-combat command take parameters for fighter count, random count, maximum, teams, and team count
 - add the Kingdominion role to members when they successfully /join
 - run an opt-in automated integration season with 4–6 no-delay fights and a random survey daily, archive each seven-day season, and report failures to a configured Discord channel
 - run a persistent local combat without Discord output using a test guild's saved data
