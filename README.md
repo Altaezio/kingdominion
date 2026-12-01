@@ -124,3 +124,7 @@ For contributor-specific workflows, see the project [skills](.github/skills/). C
 ## Project backlog
 
 Planned work and ideas are tracked in [PROJECT_BACKLOG.md](PROJECT_BACKLOG.md).
+
+## Test Combat
+
+Use `/test-combat` to start a fast debug fight. It accepts `fighter-count` (default `5`), `random` (default `false`), `maximum` (default `0`), `teams` (default `false`), `team-count` (default `2`), and `seed`. A random count is selected between the minimum and maximum; with teams enabled, only counts divisible by the team count are eligible.
