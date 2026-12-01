@@ -122,7 +122,75 @@ test('Discord output rejects invalid messages, channel levels, and missing error
     const output = discordGameAdapter.CreateOutput(undefined, 'en-US');
     await assert.rejects(output.log(null), TypeError);
     await assert.rejects(output.log('message', { channelLevel: 'unknown' }), RangeError);
-    assert.throws(() => output.sendError('failure'), /No combat log channel is available/);
+    await assert.rejects(output.sendError('failure'), /No combat log channel is available/);
+});
+
+test('buffered combat logs flush once per destination channel on close', async t => {
+    const originalAppendLogEntry = arenaManager.AppendLogEntry;
+    const appendedLogs = [];
+    t.after(() => {
+        arenaManager.AppendLogEntry = originalAppendLogEntry;
+    });
+    arenaManager.AppendLogEntry = entry => appendedLogs.push(entry);
+
+    const sent = { detail: [], important: [] };
+    const output = discordGameAdapter.CreateOutput({
+        detail: { async send(message) { sent.detail.push(message); } },
+        important: { async send(message) { sent.important.push(message); } },
+    }, 'en-US');
+
+    output.startLog();
+    await output.log('Fighter acts', { channelLevel: 'detail', useConsole: false });
+    await output.log('Damage dealt', { channelLevel: 'detail', useConsole: false });
+    await output.log('Attack succeeded', { channelLevel: 'important', useConsole: false });
+    await output.log('After-action map', { channelLevel: 'detail', useConsole: false });
+
+    assert.deepEqual(sent, { detail: [], important: [] });
+    assert.equal(appendedLogs.length, 4);
+
+    await output.closeLog();
+
+    assert.deepEqual(sent, {
+        detail: [{ content: 'Fighter acts\nDamage dealt\nAfter-action map' }],
+        important: [{ content: 'Attack succeeded' }],
+    });
+
+    const singleChannelMessages = [];
+    const singleChannelOutput = discordGameAdapter.CreateOutput({
+        async send(message) {
+            singleChannelMessages.push(message);
+        },
+    }, 'en-US');
+    singleChannelOutput.startLog();
+    await singleChannelOutput.log('Detail line', { channelLevel: 'detail', useConsole: false });
+    await singleChannelOutput.log('Important line', { channelLevel: 'important', useConsole: false });
+    await singleChannelOutput.closeLog();
+    assert.deepEqual(singleChannelMessages, [{ content: 'Detail line\nImportant line' }]);
+});
+
+test('sendError flushes any open combat log buffer before reporting the error', async t => {
+    const originalAppendLogEntry = arenaManager.AppendLogEntry;
+    t.after(() => {
+        arenaManager.AppendLogEntry = originalAppendLogEntry;
+    });
+    arenaManager.AppendLogEntry = () => {};
+
+    const sentMessages = [];
+    const channel = {
+        async send(message) {
+            sentMessages.push(message);
+        },
+    };
+    const output = discordGameAdapter.CreateOutput(channel, 'en-US');
+
+    output.startLog();
+    await output.log('Partial fighter turn', { useConsole: false });
+    await output.sendError('Combat failed');
+
+    assert.deepEqual(sentMessages, [
+        { content: 'Partial fighter turn' },
+        'Combat failed',
+    ]);
 });
 
 test('RunCombat routes configured channel levels and rejects unavailable configured channels', async t => {

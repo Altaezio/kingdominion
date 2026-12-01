@@ -341,6 +341,11 @@ module.exports = {
             if (arena.fighterData[fighter.id].isOutOfCombat)
                 continue;
 
+            const shouldBufferLogs = typeof output.startLog === 'function' &&
+                typeof output.closeLog === 'function';
+            if (shouldBufferLogs)
+                output.startLog();
+
             turnObject.currentTurnTakerInd = i;
             eventStack.push({
                 id: 'beginningOfYourTurn',
@@ -421,31 +426,36 @@ module.exports = {
             if (debug)
                 console.debug('Commands after adding moves :', commands);
 
-            // select one command  
-            console.log('Select one command');
-            let totalWeight = 0;
-            commands.forEach(command => {
-                totalWeight += command.weight;
-            });
-            const pickedWeight = arenaManager.Random() * totalWeight;
-            totalWeight = 0;
-            const commandInd = commands.findIndex(command => {
-                totalWeight += command.weight;
-                return totalWeight >= pickedWeight;
-            });
-            console.assert(commandInd >= 0, 'A command was not found');
-            const pickedCommand = commands[commandInd];
-            if (debug)
-                console.debug('Picked command :', pickedCommand);
+            if (commands.length > 0) {
+                console.log('Select one command');
+                let totalWeight = 0;
+                commands.forEach(command => {
+                    totalWeight += command.weight;
+                });
+                const pickedWeight = arenaManager.Random() * totalWeight;
+                totalWeight = 0;
+                const commandInd = commands.findIndex(command => {
+                    totalWeight += command.weight;
+                    return totalWeight >= pickedWeight;
+                });
+                if (commandInd < 0)
+                    throw new Error(`A command could not be selected for fighter ${fighterId}`);
 
-            if (pickedCommand.hasOwnProperty("resultingEvent"))
-                eventStack.push(pickedCommand.resultingEvent);
+                const pickedCommand = commands[commandInd];
+                if (debug)
+                    console.debug('Picked command :', pickedCommand);
+
+                if (Object.hasOwn(pickedCommand, 'resultingEvent'))
+                    eventStack.push(pickedCommand.resultingEvent);
+            }
 
             // Process all events
             await this.ResolveEventStack(eventStack, turnObject.turnOrder, i, output);
 
             // End state visualisation
             await output.log(logText('afterAction', { fighter: barrack.GetFighterFullName(fighter), map: arenaManager.GetMapVisualisation() }), { channelLevel: 'detail' });
+            if (shouldBufferLogs)
+                await output.closeLog();
             await sleep(actionDelaySeconds);
         }
         turnObject.number++;

@@ -18,8 +18,11 @@ test('available action commands take priority over movement instructions', async
         },
     };
     let actionAvailable = true;
+    let instructionAvailable = true;
+    let movementAvailable = true;
     let moveCommandCalls = 0;
     let resolvedAction;
+    const outputCalls = [];
     const actionModifier = {
         id: 'action',
         type: 'action',
@@ -28,7 +31,9 @@ test('available action commands take priority over movement instructions', async
         GetCommand() {
             return actionAvailable
                 ? { type: 'actionCommand', weight: 1, resultingEvent: { id: 'actionResult' } }
-                : { type: 'instruction', id: 'moveTowardsClosest', weight: 1 };
+                : instructionAvailable
+                    ? { type: 'instruction', id: 'moveTowardsClosest', weight: 1 }
+                    : undefined;
         },
     };
     const moveModifier = {
@@ -39,7 +44,9 @@ test('available action commands take priority over movement instructions', async
         ProcessEvent() {},
         GetCommand() {
             moveCommandCalls++;
-            return { type: 'moveCommand', weight: -1, resultingEvent: { id: 'moveResult' } };
+            return movementAvailable
+                ? { type: 'moveCommand', weight: -1, resultingEvent: { id: 'moveResult' } }
+                : undefined;
         },
     };
 
@@ -84,7 +91,17 @@ test('available action commands take priority over movement instructions', async
                 resolvedAction = resultingEvent.id;
             eventStack.length = 0;
         };
-        const output = { async log() {} };
+        const output = {
+            startLog() {
+                outputCalls.push('start');
+            },
+            async closeLog() {
+                outputCalls.push('close');
+            },
+            async log(message) {
+                outputCalls.push(message?.key ?? message);
+            },
+        };
         const createTurn = () => ({
             number: 1,
             turnOrder: ['1'],
@@ -95,12 +112,27 @@ test('available action commands take priority over movement instructions', async
         await gameEngine.NewTurn(createTurn(), output, { actionDelaySeconds: 0 });
         assert.equal(resolvedAction, 'actionResult');
         assert.equal(moveCommandCalls, 0);
+        assert.ok(outputCalls.indexOf('start') < outputCalls.indexOf('action'));
+        assert.ok(outputCalls.indexOf('action') < outputCalls.indexOf('afterAction'));
+        assert.ok(outputCalls.indexOf('afterAction') < outputCalls.indexOf('close'));
 
         actionAvailable = false;
         resolvedAction = undefined;
         await gameEngine.NewTurn(createTurn(), output, { actionDelaySeconds: 0 });
         assert.equal(resolvedAction, 'moveResult');
         assert.equal(moveCommandCalls, 1);
+
+        instructionAvailable = false;
+        resolvedAction = undefined;
+        await gameEngine.NewTurn(createTurn(), output, { actionDelaySeconds: 0 });
+        assert.equal(resolvedAction, undefined);
+        assert.equal(moveCommandCalls, 1);
+
+        instructionAvailable = true;
+        movementAvailable = false;
+        await gameEngine.NewTurn(createTurn(), output, { actionDelaySeconds: 0 });
+        assert.equal(resolvedAction, undefined);
+        assert.equal(moveCommandCalls, 2);
     }
     finally {
         delete require.cache[gameEnginePath];

@@ -15,6 +15,7 @@ module.exports = {
                     if (settings.automatedSeasonEnabled === true)
                         gameScheduler.ScheduleAutomatedSeason(client, guild.id, settings);
                 });
+                console.log(`[${currentTime.toLocaleString('fr-FR')}] Scheduled automated seasons in ${guild.name}`);
             }
             catch (error) {
                 console.error(`Unable to schedule automated season for guild ${guild.id}:`, error);

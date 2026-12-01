@@ -63,6 +63,7 @@ Guild data is stored separately under `data/guilds/<guildId>/`, including fighte
 
 Guild-specific settings belong in `data/guilds/<guildId>/settings.json`. Set `detailedLogsChannelId` for all detailed combat events, `importantLogsChannelId` for successful attacks and deaths, `reportChannelId` for the final combat report, and `surveyChannelId` for surveys. Unset combat log channel IDs fall back to the channel where `/run` or `/pause` was invoked. `/test-combat` sends all combat messages to `testChannelId` when configured, or to the channel where the command was invoked; it does not use the normal combat log channel settings. An unset `surveyChannelId` falls back to the channel where `/run` was invoked.
 The final report lists each death with its turn and killer, followed by the winner (or a draw) and the number of turns played.
+During each fighter's action, combat log lines are buffered into one message per destination channel. Detailed and important logs remain routed to their configured channels; when both use the same channel, they appear in the same message.
 
 An automated integration season can be enabled in a guild's `settings.json`:
 
