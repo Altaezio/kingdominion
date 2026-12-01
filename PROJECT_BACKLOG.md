@@ -1,4 +1,5 @@
 # TODOs:
+- rename week to season and season to career (many fights per season, many seasons per career, usualy one career per fighter)
 - have the fighters created for the test-combat being temporary
 - put all fighter data that can be modified during combat in the map itself (maybe with the entity system once implemented)
 
