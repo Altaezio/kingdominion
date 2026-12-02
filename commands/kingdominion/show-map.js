@@ -8,8 +8,8 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const { Text } = require('../../source/discord/commandLocalizations.js');
-        const arena = require(`../../source/combat/arenaManager.js`);
-        let msg = `${Text(interaction, 'show-map', 'title')}\n${arena.GetMapVisualisation()}`;
+        const arena = require('../../source/combat/arenaManager.js');
+        const msg = `${Text(interaction, 'show-map', 'title')}\n${arena.GetMapVisualisation()}`;
         await interaction.editReply({ content: msg });
     },
 };

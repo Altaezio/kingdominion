@@ -11,9 +11,15 @@ test('guildData rejects access outside a guild and invalid guild identifiers', (
     assert.throws(() => guildData.getGuildId(), /outside a Discord guild context/);
     assert.throws(() => guildData.getFilePath('fighters.json'), /outside a Discord guild context/);
     assert.throws(() => guildData.getSettings(), /outside a Discord guild context/);
-    assert.throws(() => guildData.run(undefined, () => {}), /only be used in a Discord server/);
-    assert.throws(() => guildData.run('', () => {}), /only be used in a Discord server/);
-    assert.throws(() => guildData.run('not-a-guild-id', () => {}), /Invalid Discord guild ID/);
+    assert.throws(() => guildData.run(undefined, () => {
+        /* empty */
+    }), /only be used in a Discord server/);
+    assert.throws(() => guildData.run('', () => {
+        /* empty */
+    }), /only be used in a Discord server/);
+    assert.throws(() => guildData.run('not-a-guild-id', () => {
+        /* empty */
+    }), /Invalid Discord guild ID/);
 });
 
 test('guildData initializes isolated default settings and persisted files', async t => {
@@ -38,7 +44,7 @@ test('guildData initializes isolated default settings and persisted files', asyn
 
         assert.deepEqual(
             JSON.parse(fs.readFileSync(path.join(guildDirectory, 'fighters.json'), 'utf8')),
-            { allFighters: {}, nextId: 0 }
+            { allFighters: {}, nextId: 0 },
         );
         assert.deepEqual(
             JSON.parse(fs.readFileSync(path.join(guildDirectory, 'currentArena.json'), 'utf8')),
@@ -53,11 +59,11 @@ test('guildData initializes isolated default settings and persisted files', asyn
                 log: [],
                 eventHistory: [],
                 summaryLog: [],
-            }
+            },
         );
         assert.deepEqual(
             JSON.parse(fs.readFileSync(path.join(guildDirectory, 'users.json'), 'utf8')),
-            { users: {}, nextUserNumber: 1 }
+            { users: {}, nextUserNumber: 1 },
         );
         assert.equal(fs.existsSync(path.join(guildDirectory, 'modifierSurvey.json')), false);
         return 'guild callback result';
@@ -86,7 +92,7 @@ test('automated season storage is isolated and nested guild access keeps its con
             assert.equal(guildData.getDataContextKey(), seasonDirectory);
             assert.equal(
                 await guildData.run(guildId, () => guildData.getFilePath('fighters.json')),
-                seasonFighterPath
+                seasonFighterPath,
             );
         });
 
@@ -139,11 +145,14 @@ test('guildData migrates legacy settings, files, surveys, and users without touc
     fs.existsSync = filePath => virtualFiles.has(path.resolve(filePath));
     fs.readFileSync = (filePath, encoding) => {
         const content = virtualFiles.get(path.resolve(filePath));
-        if (content === undefined)
+        if (content === undefined) {
             throw new Error(`No virtual file at ${filePath}`);
+        }
         return encoding ? content : Buffer.from(content);
     };
-    fs.mkdirSync = () => {};
+    fs.mkdirSync = () => {
+        /* empty */
+    };
     fs.writeFileSync = (filePath, content) => {
         virtualFiles.set(path.resolve(filePath), String(content));
     };
@@ -151,8 +160,9 @@ test('guildData migrates legacy settings, files, surveys, and users without touc
         const source = path.resolve(sourcePath);
         const destination = path.resolve(destinationPath);
         const content = virtualFiles.get(source);
-        if (content === undefined)
+        if (content === undefined) {
             throw new Error(`No virtual source file at ${sourcePath}`);
+        }
         virtualFiles.set(destination, content);
         copiedFiles.push([source, destination]);
     };
@@ -163,19 +173,19 @@ test('guildData migrates legacy settings, files, surveys, and users without touc
             assert.deepEqual(guildData.getSettings(), migratedSettings);
             assert.deepEqual(
                 JSON.parse(fs.readFileSync(path.join(guildDirectory, 'fighters.json'), 'utf8')),
-                legacyFighters
+                legacyFighters,
             );
             assert.deepEqual(
                 JSON.parse(fs.readFileSync(path.join(guildDirectory, 'currentArena.json'), 'utf8')),
-                legacyArena
+                legacyArena,
             );
             assert.deepEqual(
                 JSON.parse(fs.readFileSync(path.join(guildDirectory, 'modifierSurvey.json'), 'utf8')),
-                legacySurvey
+                legacySurvey,
             );
             assert.deepEqual(
                 JSON.parse(fs.readFileSync(path.join(guildDirectory, 'users.json'), 'utf8')),
-                { users: legacyConfig.users, nextUserNumber: legacyConfig.nextUserNumber }
+                { users: legacyConfig.users, nextUserNumber: legacyConfig.nextUserNumber },
             );
         });
 

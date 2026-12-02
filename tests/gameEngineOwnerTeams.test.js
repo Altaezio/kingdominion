@@ -32,15 +32,23 @@ test('new combat assigns each selected fighter to their owner team', async () =>
 
     mockModule(modulePaths[0], { getSettings: () => ({ maxFightersPerUser: 2 }) });
     mockModule(modulePaths[1], {
-        LoadAllFighters() {},
+        LoadAllFighters() {
+            /* empty */
+        },
         GetFighterHolder: () => fighterHolder,
-        SaveFighters() {},
+        SaveFighters() {
+            /* empty */
+        },
     });
     mockModule(modulePaths[2], {
-        LoadArena() {},
+        LoadArena() {
+            /* empty */
+        },
         GetArena: () => arena,
         GetState: () => arena.state,
-        ResetArena() {},
+        ResetArena() {
+            /* empty */
+        },
         SetSeed: () => 'test-seed',
         GetSpawnPoints: () => [{ x: 0, y: 0 }, { x: 1, y: 0 }],
         AddFighter(fighter) {
@@ -53,9 +61,15 @@ test('new combat assigns each selected fighter to their owner team', async () =>
             arena.state = state;
         },
         GetObjectPosition: fighterId => ({ x: Number(fighterId), y: 0 }),
-        SaveArena() {},
+        SaveArena() {
+            /* empty */
+        },
     });
-    mockModule(modulePaths[3], { LoadModifiers() {} });
+    mockModule(modulePaths[3], {
+        LoadModifiers() {
+            /* empty */
+        },
+    });
 
     const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     const originalGameEngine = require.cache[gameEnginePath];
@@ -68,7 +82,9 @@ test('new combat assigns each selected fighter to their owner team', async () =>
         };
 
         await gameEngine.RunCombat({
-            async log() {},
+            async log() {
+                /* empty */
+            },
             async sendError(error) {
                 throw new Error(error);
             },
@@ -77,15 +93,19 @@ test('new combat assigns each selected fighter to their owner team', async () =>
         assert.deepEqual(teamsAtSpawn, { 1: 21, 2: 34 });
     }
     finally {
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
-        else
+        }
+        else {
             delete require.cache[gameEnginePath];
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

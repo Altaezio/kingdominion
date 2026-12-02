@@ -5,8 +5,9 @@ module.exports = {
     async execute(interaction) {
         const guildData = require('../source/persistence/guildData.js');
         if (!interaction.guildId) {
-            if (interaction.isRepliable())
+            if (interaction.isRepliable()) {
                 await interaction.reply({ content: 'This command can only be used in a Discord server.', flags: MessageFlags.Ephemeral });
+            }
             return;
         }
 
@@ -18,15 +19,17 @@ module.exports = {
             else if (interaction.isAutocomplete()) {
                 const command = interaction.client.commands.get(interaction.commandName);
                 if (!command || typeof command.autocomplete !== 'function') {
-                    if (!command)
+                    if (!command) {
                         console.error(`No command matching ${interaction.commandName} was found.`);
+                    }
                     await interaction.respond([]);
                     return;
                 }
 
                 try {
                     await command.autocomplete(interaction);
-                } catch (error) {
+                }
+                catch (error) {
                     console.error(`Autocomplete error for ${interaction.commandName}:`, error);
                     await interaction.respond([]);
                 }
@@ -43,17 +46,19 @@ module.exports = {
 
                 try {
                     await command.execute(interaction);
-                } catch (error) {
+                }
+                catch (error) {
                     if (!interaction.deferred && !interaction.replied) {
                         try {
                             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
                         }
-                        catch (error) {
-                            console.error(`Interaction: `, interaction);
+                        catch (error2) {
+                            console.error('Error2: ', error2);
+                            console.error('Interaction: ', interaction);
                         }
                     }
-                    console.error(`Error: `, error);
-                    console.error(`Interaction: `, interaction);
+                    console.error('Error: ', error);
+                    console.error('Interaction: ', interaction);
                     if (interaction.replied) {
                         await interaction.followUp({ content: Text(interaction, 'interaction', 'error', { error }), flags: MessageFlags.Ephemeral });
                     }
@@ -108,4 +113,4 @@ module.exports = {
         const updatedSurvey = surveyManager.GetCurrentSurvey();
         await interaction.message.edit(surveyManager.BuildMessage(updatedSurvey, modifierManager));
     },
-}
+};

@@ -44,14 +44,22 @@ test('finished arena is preserved until the next combat starts', async () => {
 
     mockModule(modulePaths[0], { getSettings: () => ({ maxFightersPerUser: 2 }) });
     mockModule(modulePaths[1], {
-        LoadAllFighters() {},
+        LoadAllFighters() {
+            /* empty */
+        },
         GetFighterHolder: () => fighterHolder,
         GetFighterFullName: fighter => fighter.name ?? `Fighter ${fighter.id}`,
-        RecordMatchResult() {},
-        SaveFighters() {},
+        RecordMatchResult() {
+            /* empty */
+        },
+        SaveFighters() {
+            /* empty */
+        },
     });
     mockModule(modulePaths[2], {
-        LoadArena() {},
+        LoadArena() {
+            /* empty */
+        },
         GetArena: () => arena,
         GetState: () => arena.state,
         SetState(state) {
@@ -79,7 +87,11 @@ test('finished arena is preserved until the next combat starts', async () => {
             savedArenas.push({ name, arena: structuredClone(arena) });
         },
     });
-    mockModule(modulePaths[3], { LoadModifiers() {} });
+    mockModule(modulePaths[3], {
+        LoadModifiers() {
+            /* empty */
+        },
+    });
 
     const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     const originalGameEngine = require.cache[gameEnginePath];
@@ -121,13 +133,16 @@ test('finished arena is preserved until the next combat starts', async () => {
     }
     finally {
         delete require.cache[gameEnginePath];
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

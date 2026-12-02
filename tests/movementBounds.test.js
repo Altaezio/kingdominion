@@ -30,7 +30,7 @@ test('cross movement only suggests in-bounds steps at a map edge', () => {
 
     assert.deepEqual(towards.map(command => command.resultingEvent.direction), ['east']);
     assert.ok(away.every(command =>
-        command.resultingEvent.direction !== 'west'
+        command.resultingEvent.direction !== 'west',
     ));
     for (const command of away) {
         const { direction } = command.resultingEvent;
@@ -58,7 +58,7 @@ test('bishop movement excludes diagonal destinations beyond map boundaries', () 
 
 test('dash only suggests two-cell destinations inside the arena', () => {
     const position = { x: 4, y: 2 };
-    const arenaManager = {
+    const dashArenaManager = {
         GetArena: () => ({
             width: 5,
             height: 5,
@@ -66,7 +66,7 @@ test('dash only suggests two-cell destinations inside the arena', () => {
         }),
         GetObjectPosition: () => position,
     };
-    const commands = dash.GetCommand({}, 'fighter', arenaManager, {}, {
+    const commands = dash.GetCommand({}, 'fighter', dashArenaManager, {}, {
         id: 'moveTowardsClosest',
         type: 'instruction',
         visibleEnemies: [{ id: 'enemy', position: { x: 1, y: 2 } }],

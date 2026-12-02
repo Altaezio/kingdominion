@@ -37,20 +37,22 @@ module.exports = {
         const modifiers = [];
         for (const type of modifierTypes) {
             const typeDirPath = path.join(modifierDirPath, type);
-            if (!fs.existsSync(typeDirPath))
+            if (!fs.existsSync(typeDirPath)) {
                 continue;
+            }
 
             const modifierFiles = fs.readdirSync(typeDirPath).filter(file => file.endsWith('.js'));
             for (const file of modifierFiles) {
                 const filePath = path.join(typeDirPath, file);
                 const modifier = require(filePath);
 
-                if (!modifier.hasOwnProperty('id')) {
+                if (!Object.prototype.hasOwnProperty.call(modifier, 'id')) {
                     console.warn(`The modifier at ${filePath} is missing an id`);
                     continue;
                 }
-                if (modifier.type !== type)
+                if (modifier.type !== type) {
                     throw new Error(`Modifier ${modifier.id} has type '${modifier.type}' but is in the '${type}' directory`);
+                }
                 modifiers.push(modifier);
             }
         }
@@ -60,16 +62,21 @@ module.exports = {
     BuildModifierRegistry(modifiers) {
         const registry = Object.create(null);
         for (const modifier of modifiers) {
-            if (typeof modifier.id !== 'string' || modifier.id.length === 0)
+            if (typeof modifier.id !== 'string' || modifier.id.length === 0) {
                 throw new Error('Modifier is missing a valid id');
-            if (Object.prototype.hasOwnProperty.call(registry, modifier.id))
+            }
+            if (Object.prototype.hasOwnProperty.call(registry, modifier.id)) {
                 throw new Error(`Duplicate modifier id: ${modifier.id}`);
-            if (Object.prototype.hasOwnProperty.call(modifier, 'name'))
+            }
+            if (Object.prototype.hasOwnProperty.call(modifier, 'name')) {
                 throw new Error(`Modifier ${modifier.id} must not define a name`);
-            if (Object.prototype.hasOwnProperty.call(modifier, 'description'))
+            }
+            if (Object.prototype.hasOwnProperty.call(modifier, 'description')) {
                 throw new Error(`Modifier ${modifier.id} must not define a description`);
-            if (!['action', 'passive', 'move'].includes(modifier.type))
+            }
+            if (!['action', 'passive', 'move'].includes(modifier.type)) {
                 throw new Error(`Modifier ${modifier.id} has an invalid type: ${modifier.type}`);
+            }
 
             tagManager.ValidateModifier(modifier);
             modifierLocalizations.ValidateModifierLocalization(modifier.id);
@@ -79,8 +86,9 @@ module.exports = {
     },
 
     GetModifiers() {
-        if (this.loadedModifiers === undefined)
+        if (this.loadedModifiers === undefined) {
             this.LoadModifiers();
+        }
         return this.loadedModifiers;
     },
 
@@ -95,7 +103,7 @@ module.exports = {
 
     GetModifiersByTag(tagId) {
         return Object.values(this.GetModifiers()).filter(modifier =>
-            tagManager.HasTag(modifier.tags ?? [], tagId)
+            tagManager.HasTag(modifier.tags ?? [], tagId),
         );
     },
 
@@ -104,8 +112,9 @@ module.exports = {
         return modifierPool.GetSurveyableModifierIds(Object.keys(modifiers))
             .map(modifierId => {
                 const modifier = modifiers[modifierId];
-                if (!modifier)
+                if (!modifier) {
                     throw new Error(`Survey pool contains unknown modifier: ${modifierId}`);
+                }
                 return modifier;
             });
     },
@@ -115,8 +124,9 @@ module.exports = {
         return modifierPool.SelectModifiersForSurvey(Object.keys(modifiers), count)
             .map(modifierId => {
                 const modifier = modifiers[modifierId];
-                if (!modifier)
+                if (!modifier) {
                     throw new Error(`Survey pool contains unknown modifier: ${modifierId}`);
+                }
                 return modifier;
             });
     },
@@ -126,9 +136,10 @@ module.exports = {
         return modifierPool.SelectRandomModifiersForSurvey(Object.keys(modifiers), count, random)
             .map(modifierId => {
                 const modifier = modifiers[modifierId];
-                if (!modifier)
+                if (!modifier) {
                     throw new Error(`Survey pool contains unknown modifier: ${modifierId}`);
+                }
                 return modifier;
             });
     },
-}
+};

@@ -10,7 +10,7 @@ module.exports = {
                 .setDescription('The name of your fighter.')
                 .setMinLength(3)
                 .setAutocomplete(true)
-                .setRequired(true)
+                .setRequired(true),
         )
         .addStringOption(option =>
             option.setName('new-name')
@@ -18,14 +18,14 @@ module.exports = {
                 .setMinLength(3)
                 .setMaxLength(10)
                 .setAutocomplete(true)
-                .setRequired(true)
+                .setRequired(true),
         )
         .addStringOption(option =>
             option.setName('new-icon')
                 .setDescription('The fighter’s new emoji icon.')
                 .setMaxLength(1999)
                 .setAutocomplete(true)
-                .setRequired(true)
+                .setRequired(true),
         ),
     async execute(interaction) {
         const { Text } = require('../../source/discord/commandLocalizations.js');

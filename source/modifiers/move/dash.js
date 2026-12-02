@@ -21,10 +21,12 @@ module.exports = {
         cooldownTurnsRemaining: 0,
     },
 
-    GatherWantedInfo(info) {
+    GatherWantedInfo(_info) {
+        /* empty */
     },
 
-    GatherInfo(barrack, fighterId, arenaManager, info) {
+    GatherInfo(_barrack, _fighterId, _arenaManager, _info) {
+        /* empty */
     },
 
     ProcessEvent(barrack, fighterId, arenaManager, event) {
@@ -43,8 +45,9 @@ module.exports = {
             const fighter = barrack.GetFighterHolder().allFighters[fighterId];
             if (!fighter.outOfCombat) {
                 const direction = DIRECTIONS.find(candidate => candidate.name === event.direction);
-                if (!direction)
+                if (!direction) {
                     throw new Error(`Unsupported dash direction: ${event.direction}`);
+                }
 
                 const position = arenaManager.GetObjectPosition(fighterId);
                 const moved = arenaManager.MoveObjectXY(
@@ -52,13 +55,14 @@ module.exports = {
                     position.x + direction.x * event.amount,
                     position.y + direction.y * event.amount,
                 );
-                if (moved)
+                if (moved) {
                     modifierData.cooldownTurnsRemaining = COOLDOWN_TURNS;
+                }
             }
         }
     },
 
-    GetCommand(barrack, fighterId, arenaManager, info, instruction) {
+    GetCommand(_barrack, fighterId, arenaManager, _info, instruction) {
         const modifierData = arenaManager.GetArena().fighterData[fighterId].modifierData[this.id];
         let commands;
         if (modifierData.cooldownTurnsRemaining === 0 &&
@@ -68,14 +72,15 @@ module.exports = {
             const fighterPosition = arenaManager.GetObjectPosition(fighterId);
             const enemies = instruction.visibleEnemies ?? [];
             const closest = findClosestEnemies(enemies, enemy =>
-                manhattanDistance(enemy.position, fighterPosition)
+                manhattanDistance(enemy.position, fighterPosition),
             );
             if (closest) {
                 const isMovingAway = instruction.id === 'moveAwayFromClosest';
                 commands = DIRECTIONS
                     .filter(direction => {
-                        if (!canMoveTo(arenaManager, fighterPosition, direction.x, direction.y, DASH_DISTANCE))
+                        if (!canMoveTo(arenaManager, fighterPosition, direction.x, direction.y, DASH_DISTANCE)) {
                             return false;
+                        }
                         const destination = {
                             x: fighterPosition.x + direction.x * DASH_DISTANCE,
                             y: fighterPosition.y + direction.y * DASH_DISTANCE,

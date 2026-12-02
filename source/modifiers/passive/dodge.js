@@ -5,13 +5,15 @@ module.exports = {
     type: 'passive',
     tags: [],
 
-    GatherWantedInfo(info) {
+    GatherWantedInfo(_info) {
+        /* empty */
     },
 
-    GatherInfo(barrack, fighterId, arenaManager, info) {
+    GatherInfo(_barrack, _fighterId, _arenaManager, _info) {
+        /* empty */
     },
 
-    ProcessEvent(barrack, fighterId, arenaManager, event) {
+    ProcessEvent(_barrack, fighterId, arenaManager, event) {
         if (event.id === 'receiveDamage' &&
             event.targets.includes(fighterId) &&
             event.timing === 'before' &&
@@ -25,8 +27,8 @@ module.exports = {
                 executor: fighterId,
                 targets: [fighterId],
                 author: fighterId,
-                dodged: dodged
-            }
+                dodged: dodged,
+            };
             event.consequences.push(dodgeAttack);
         }
     },

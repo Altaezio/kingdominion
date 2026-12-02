@@ -14,8 +14,9 @@ function normalizeRunOptions(options = {}) {
         debug: options.debug ?? false,
     };
     if (options.maxFightersPerUser !== undefined) {
-        if (!Number.isInteger(options.maxFightersPerUser) || options.maxFightersPerUser < 1)
+        if (!Number.isInteger(options.maxFightersPerUser) || options.maxFightersPerUser < 1) {
             throw new RangeError('maxFightersPerUser must be a positive integer');
+        }
         runOptions.maxFightersPerUser = options.maxFightersPerUser;
     }
     if (options.fighterIds !== undefined) {
@@ -23,21 +24,25 @@ function normalizeRunOptions(options = {}) {
             options.fighterIds.some(fighterId => typeof fighterId !== 'string' || fighterId.length === 0)) {
             throw new TypeError('fighterIds must be a non-empty array of fighter IDs');
         }
-        if (new Set(options.fighterIds).size !== options.fighterIds.length)
+        if (new Set(options.fighterIds).size !== options.fighterIds.length) {
             throw new Error('fighterIds must not contain duplicates');
+        }
         runOptions.fighterIds = [...options.fighterIds];
     }
 
-    if (typeof runOptions.persistFighterStats !== 'boolean')
+    if (typeof runOptions.persistFighterStats !== 'boolean') {
         throw new TypeError('persistFighterStats must be a boolean');
-    if (typeof runOptions.debug !== 'boolean')
+    }
+    if (typeof runOptions.debug !== 'boolean') {
         throw new TypeError('debug must be a boolean');
+    }
     for (const [name, delay] of Object.entries({
         turnDelaySeconds: runOptions.turnDelaySeconds,
         actionDelaySeconds: runOptions.actionDelaySeconds,
     })) {
-        if (!Number.isFinite(delay) || delay < 0)
+        if (!Number.isFinite(delay) || delay < 0) {
             throw new RangeError(`${name} must be a non-negative number`);
+        }
     }
 
     return runOptions;
@@ -52,10 +57,8 @@ module.exports = {
         const modifierManager = require('../modifiers/modifierManager.js');
         const configuredFighterLimit = guildData.getSettings().maxFightersPerUser;
 
-        const currentTime = new Date();
-        {
-            console.log('[' + currentTime.toLocaleString('fr-FR') + ']: Load data');
-        }
+        console.log(`[${new Date().toLocaleString('fr-FR')}]: Load data`);
+
         barrack.LoadAllFighters();
         arenaManager.LoadArena('currentArena');
         modifierManager.LoadModifiers();
@@ -82,23 +85,28 @@ module.exports = {
             const selectedFighterIds = runOptions.fighterIds ?? Object.keys(fighterHolder.allFighters);
             if (runOptions.fighterIds !== undefined) {
                 for (const fighterId of selectedFighterIds) {
-                    if (!Object.hasOwn(fighterHolder.allFighters, fighterId))
+                    if (!Object.hasOwn(fighterHolder.allFighters, fighterId)) {
                         throw new Error(`Selected fighter ${fighterId} does not exist`);
-                    if (fighterHolder.allFighters[fighterId].isRetired)
+                    }
+                    if (fighterHolder.allFighters[fighterId].isRetired) {
                         throw new Error(`Selected fighter ${fighterId} is retired`);
+                    }
                 }
             }
             const fightersPerUser = {};
             fightersIds = selectedFighterIds.filter(fighterId => {
                 const fighter = fighterHolder.allFighters[fighterId];
-                if (fighter.isRetired)
+                if (fighter.isRetired) {
                     return false;
-                if (fighter.userLocalId === 0)
+                }
+                if (fighter.userLocalId === 0) {
                     return true;
+                }
 
                 fightersPerUser[fighter.userLocalId] ??= 0;
-                if (fightersPerUser[fighter.userLocalId] >= maxFightersPerUser)
+                if (fightersPerUser[fighter.userLocalId] >= maxFightersPerUser) {
                     return false;
+                }
 
                 fightersPerUser[fighter.userLocalId]++;
                 return true;
@@ -113,7 +121,7 @@ module.exports = {
                 // reset map
                 arenaManager.ResetArena();
 
-                let nFighters = fightersIds.length;
+                const nFighters = fightersIds.length;
                 if (nFighters < 2) {
                     await output.log(logText('notEnoughFighters', { count: nFighters }), { useConsole: true, ephemeral: true });
                     return;
@@ -128,8 +136,8 @@ module.exports = {
                 // give fighters positions
                 const spawnPoints = arenaManager.GetSpawnPoints(nFighters);
                 for (let i = 0; i < nFighters; i++) {
-                    const fighterId = fightersIds[i]
-                    const fighter = fighterHolder.allFighters[fighterId]
+                    const fighterId = fightersIds[i];
+                    const fighter = fighterHolder.allFighters[fighterId];
                     fighter.currentTeamId = fighter.userLocalId;
                     arenaManager.AddFighter(fighter, spawnPoints[i]);
                 }
@@ -156,10 +164,11 @@ module.exports = {
                 fightersIds.forEach((id) => {
                     const position = arenaManager.GetObjectPosition(id);
                     fighterPositions[id] = position;
-                })
+                });
                 const fightersOnMapIds = Object.keys(fighterPositions);
-                if (runOptions.debug)
+                if (runOptions.debug) {
                     console.debug('fighters on map', fightersOnMapIds);
+                }
 
                 if (arena.state === 'battling') {
                     arena.turn['fightersOnMapIds'] = fightersOnMapIds;
@@ -172,7 +181,7 @@ module.exports = {
 
                 if (arena.state === 'battling') { // can be stopped during turn
                     // Victory test
-                    let fightersPerTeam = {};
+                    const fightersPerTeam = {};
                     let fighterAlive = undefined;
                     for (let i = 0; i < fightersIds.length; i++) {
                         const fighter = fighterHolder.allFighters[fightersIds[i]];
@@ -182,8 +191,9 @@ module.exports = {
                         }
                         else {
                             fighterAlive = fighter;
-                            if (!fightersPerTeam.hasOwnProperty(fighter.currentTeamId))
+                            if (!Object.prototype.hasOwnProperty.call(fightersPerTeam, fighter.currentTeamId)) {
                                 fightersPerTeam[fighter.currentTeamId] = 0;
+                            }
                             fightersPerTeam[fighter.currentTeamId]++;
                         }
                     }
@@ -193,8 +203,9 @@ module.exports = {
                         let msg;
                         if (nTeams === 1) {
                             const winningTeamId = Object.keys(fightersPerTeam)[0];
-                            if (runOptions.persistFighterStats)
+                            if (runOptions.persistFighterStats) {
                                 barrack.RecordMatchResult(Object.keys(arena.fighterData), Number(winningTeamId));
+                            }
                             const winningFighters = Object.values(fighterHolder.allFighters)
                                 .filter(fighter =>
                                     arena.fighterData[fighter.id] &&
@@ -215,8 +226,7 @@ module.exports = {
                         }
                         await output.log(msg, { useConsole: true });
                         arenaManager.SetState('finished');
-                        const currentTime = new Date();
-                        arenaManager.SaveArena(`${currentTime.toLocaleDateString('fr-FR').replaceAll('/', '-')}_currentArena`);
+                        arenaManager.SaveArena(`${new Date().toLocaleDateString('fr-FR').replaceAll('/', '-')}_currentArena`);
                         arenaManager.SaveArena('currentArena');
                         const getName = fighterId => {
                             const fighter = fighterHolder.allFighters[fighterId];
@@ -248,8 +258,9 @@ module.exports = {
                     }
                 }
 
-                if (runOptions.persistFighterStats)
+                if (runOptions.persistFighterStats) {
                     barrack.SaveFighters();
+                }
                 arenaManager.SaveArena('currentArena');
             }
             catch (error) {
@@ -263,8 +274,8 @@ module.exports = {
                 try {
                     arenaManager.SaveArena('currentArena');
                 }
-                catch (error) {
-                    await output.sendError(`Error while saving after crash : \n\`\`\`${error}\`\`\`\\nProgress lost`)
+                catch (error2) {
+                    await output.sendError(`Error while saving after crash : \n\`\`\`${error2}\`\`\`\\nProgress lost`);
                 }
                 return;
             }
@@ -274,9 +285,9 @@ module.exports = {
         }
         if (failSafe == 0) {
             arena.paused = true;
-            console.error('[' + currentTime.toLocaleString('fr-FR') + `]: Too many turn loop (increase fail safe if trigger in normal conditions)`);
+            console.error(`[${new Date().toLocaleString('fr-FR')}]: Too many turn loop (increase fail safe if trigger in normal conditions)`);
             arenaManager.SaveArena('currentArena');
-            await output.sendError(`Combat mis en pause: trop de boucles. \`/stop\` pour arrêter ce combat`);
+            await output.sendError('Combat mis en pause: trop de boucles. `/stop` pour arrêter ce combat');
         }
     },
 
@@ -284,23 +295,23 @@ module.exports = {
         const barrack = require('../fighters/barracks.js');
         const arenaManager = require('./arenaManager.js');
         const modifierManager = require('../modifiers/modifierManager.js');
-        const { locale } = guildData.getSettings();
 
         const fighterHolder = barrack.GetFighterHolder();
 
-        if (!turnObject.hasOwnProperty('turnOrder') || turnObject.turnOrder.length == 0) {
+        if (!Object.prototype.hasOwnProperty.call(turnObject, 'turnOrder') || turnObject.turnOrder.length == 0) {
             // Sort in order of actions
-            console.assert(turnObject.hasOwnProperty('fightersOnMapIds'), 'turn object is missing fightersOnMapIds');
-            let fightersInOrder = [...turnObject.fightersOnMapIds]; // copy
+            console.assert(Object.prototype.hasOwnProperty.call(turnObject, 'fightersOnMapIds'), 'turn object is missing fightersOnMapIds');
+            const fightersInOrder = [...turnObject.fightersOnMapIds]; // copy
             ShuffleInPlace(fightersInOrder, () => arenaManager.Random());
             turnObject['turnOrder'] = fightersInOrder;
         }
         let fighterOrderTxt = '';
         for (let i = 0; i < turnObject.turnOrder.length; i++) {
             const fighterId = turnObject.turnOrder[i];
-            fighterOrderTxt += ` ${barrack.GetFighterFullNameById(fighterId)}`
-            if (i < turnObject.turnOrder.length - 1)
-                fighterOrderTxt += ' > '
+            fighterOrderTxt += ` ${barrack.GetFighterFullNameById(fighterId)}`;
+            if (i < turnObject.turnOrder.length - 1) {
+                fighterOrderTxt += ' > ';
+            }
         }
 
         const eventStack = [];
@@ -309,7 +320,7 @@ module.exports = {
         if (turnObject.number === 0) {
             await output.log(logText('combatBeginning'), { useConsole: true, channelLevel: 'detail' });
             const beginningOfCombatEvent = {
-                id: 'beginningOfCombat'
+                id: 'beginningOfCombat',
             };
             eventStack.push(beginningOfCombatEvent);
             await this.ResolveEventStack(eventStack, turnObject.turnOrder, 0, output);
@@ -322,69 +333,74 @@ module.exports = {
 
         await output.log(logText('beginningOfTurn'), { useConsole: true, sendToChannel: false, channelLevel: 'detail' });
         const beginningOfTurnEvent = {
-            id: 'beginningOfTurn'
-        }
+            id: 'beginningOfTurn',
+        };
         eventStack.push(beginningOfTurnEvent);
         await this.ResolveEventStack(eventStack, turnObject.turnOrder, 0, output);
 
         const arena = arenaManager.GetArena();
 
         // Find and execute fighters actions
-        for (let i = turnObject.currentTurnTakerInd; i < turnObject.turnOrder.length; i++) {
+        for (let turnTakerInd = turnObject.currentTurnTakerInd; turnTakerInd < turnObject.turnOrder.length; turnTakerInd++) {
             if (arena.state !== 'battling' || arena.paused) {
                 return;
             }
 
-            const fighterId = turnObject.turnOrder[i];
+            const fighterId = turnObject.turnOrder[turnTakerInd];
             const fighter = fighterHolder.allFighters[fighterId];
 
-            if (arena.fighterData[fighter.id].isOutOfCombat)
+            if (arena.fighterData[fighter.id].isOutOfCombat) {
                 continue;
+            }
 
             const shouldBufferLogs = typeof output.startLog === 'function' &&
                 typeof output.closeLog === 'function';
-            if (shouldBufferLogs)
+            if (shouldBufferLogs) {
                 output.startLog();
+            }
 
-            turnObject.currentTurnTakerInd = i;
+            turnObject.currentTurnTakerInd = turnTakerInd;
             eventStack.push({
                 id: 'beginningOfYourTurn',
-                executor: fighterId
+                executor: fighterId,
             });
-            await this.ResolveEventStack(eventStack, turnObject.turnOrder, i, output);
+            await this.ResolveEventStack(eventStack, turnObject.turnOrder, turnTakerInd, output);
 
             await output.log(logText('action', { fighter: barrack.GetFighterFullName(fighter) }), { useConsole: true, channelLevel: 'detail' });
 
             // Gather what info they want
             console.log('Gather wanted info');
-            let info = {};
+            const info = {};
             arena.fighterData[fighterId].modifierIds.forEach(modId => {
                 modifierManager.GetModifier(modId).GatherWantedInfo(info);
             });
-            if (debug)
+            if (debug) {
                 console.debug('Wanted info:', info);
+            }
 
             // Gather the info wanted
             console.log('Gather actual info');
             arena.fighterData[fighterId].modifierIds.forEach(modId => {
                 modifierManager.GetModifier(modId).GatherInfo(barrack, fighterId, arenaManager, info);
             });
-            if (debug)
+            if (debug) {
                 console.debug('Gathered info:', info);
+            }
 
             // Get the commands and instructions
             console.log('Get the commands and instructions');
-            let commands = [];
-            let instructions = [];
+            const commands = [];
+            const instructions = [];
             arena.fighterData[fighterId].modifierIds.forEach(modId => {
                 const mod = modifierManager.GetModifier(modId);
                 if (mod.type === 'action') {
-                    let command = mod.GetCommand(barrack, fighterId, arenaManager, info);
+                    const command = mod.GetCommand(barrack, fighterId, arenaManager, info);
                     if (command) {
-                        console.assert(command.hasOwnProperty('type'), `Command does not have a type`);
+                        console.assert(Object.prototype.hasOwnProperty.call(command, 'type'), 'Command does not have a type');
                         if (command.type === 'actionCommand') {
                             commands.push(command);
-                        } else {
+                        }
+                        else {
                             console.assert(command.type === 'instruction', `Command type '${command.type}' is not supported`);
                             instructions.push(command);
                         }
@@ -405,26 +421,30 @@ module.exports = {
                     arena.fighterData[fighterId].modifierIds.forEach(modId => {
                         if (modifierManager.GetModifier(modId).type === 'move') {
                             const moveCommands = modifierManager.GetModifier(modId).GetCommand(barrack, fighterId, arenaManager, info, instruction);
-                            if (moveCommands === undefined)
+                            if (moveCommands === undefined) {
                                 return;
-                            if (Array.isArray(moveCommands))
+                            }
+                            if (Array.isArray(moveCommands)) {
                                 commands.push(...moveCommands);
-                            else
+                            }
+                            else {
                                 commands.push(moveCommands);
+                            }
                         }
                     });
                     const commandsAdded = commands.length - firstNewInstructionInd;
                     if (commandsAdded > 0) {
                         const newCommandWeight = totalWeightToShare / commandsAdded;
-                        for (let i = firstNewInstructionInd; i < commands.length; i++) {
-                            commands[i].weight = newCommandWeight;
+                        for (let newInstructionInd = firstNewInstructionInd; newInstructionInd < commands.length; newInstructionInd++) {
+                            commands[newInstructionInd].weight = newCommandWeight;
                         }
                     }
 
                 });
             }
-            if (debug)
+            if (debug) {
                 console.debug('Commands after adding moves :', commands);
+            }
 
             if (commands.length > 0) {
                 console.log('Select one command');
@@ -438,24 +458,28 @@ module.exports = {
                     totalWeight += command.weight;
                     return totalWeight >= pickedWeight;
                 });
-                if (commandInd < 0)
+                if (commandInd < 0) {
                     throw new Error(`A command could not be selected for fighter ${fighterId}`);
+                }
 
                 const pickedCommand = commands[commandInd];
-                if (debug)
+                if (debug) {
                     console.debug('Picked command :', pickedCommand);
+                }
 
-                if (Object.hasOwn(pickedCommand, 'resultingEvent'))
+                if (Object.hasOwn(pickedCommand, 'resultingEvent')) {
                     eventStack.push(pickedCommand.resultingEvent);
+                }
             }
 
             // Process all events
-            await this.ResolveEventStack(eventStack, turnObject.turnOrder, i, output);
+            await this.ResolveEventStack(eventStack, turnObject.turnOrder, turnTakerInd, output);
 
             // End state visualisation
             await output.log(logText('afterAction', { fighter: barrack.GetFighterFullName(fighter), map: arenaManager.GetMapVisualisation() }), { channelLevel: 'detail' });
-            if (shouldBufferLogs)
+            if (shouldBufferLogs) {
                 await output.closeLog();
+            }
             await sleep(actionDelaySeconds);
         }
         turnObject.number++;
@@ -482,10 +506,12 @@ module.exports = {
             failSafe--;
             const event = eventUtils.ValidateEvent(eventStack.pop());
 
-            if (!event.hasOwnProperty('timing'))
+            if (!Object.prototype.hasOwnProperty.call(event, 'timing')) {
                 event.timing = 'before';
-            if (!Array.isArray(event.consequences))
+            }
+            if (!Array.isArray(event.consequences)) {
                 event.consequences = [];
+            }
 
             // console.log('Process event', event.id);
 
@@ -504,7 +530,7 @@ module.exports = {
 
             // then all the others
             for (let i = 0; i < fightersInOrder.length; i++) {
-                let otherFighterId = fightersInOrder[(turnTakerInd + i) % fightersInOrder.length];
+                const otherFighterId = fightersInOrder[(turnTakerInd + i) % fightersInOrder.length];
                 if (!fighterIdsToProcess.includes(otherFighterId)) {
                     arena.fighterData[otherFighterId].modifierIds.forEach(modId => {
                         const mod = modifierManager.GetModifier(modId);
@@ -533,19 +559,22 @@ module.exports = {
                 const isImportantEvent = isDeath ||
                     (event.id === 'sendDamage' && event.isMissed !== true);
                 const detailedText = eventTextConstructor.GetEventText(event, locale, 'detailed');
-                if (detailedText)
+                if (detailedText) {
                     await output.log(detailedText, { useConsole: true, channelLevel: 'detail' });
+                }
 
                 if (isImportantEvent) {
                     const importantText = eventTextConstructor.GetEventText(event, locale, 'short');
-                    if (importantText)
+                    if (importantText) {
                         await output.log(importantText, { useConsole: true, channelLevel: 'important' });
+                    }
                 }
             }
 
-            let consequences = []
-            if (event.hasOwnProperty('consequences') && event.consequences.length > 0)
+            let consequences = [];
+            if (Object.prototype.hasOwnProperty.call(event, 'consequences') && event.consequences.length > 0) {
                 consequences = structuredClone(event.consequences);
+            }
 
             arenaManager.RecordEvent(event, arena.turn.number);
 
@@ -561,5 +590,5 @@ module.exports = {
         }
         console.assert(failSafe > 0, 'Infinite loop or too many events');
         console.assert(eventStack.length === 0, 'Not all events were processed');
-    }
+    },
 };

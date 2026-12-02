@@ -221,16 +221,18 @@ function GetLocalizedText(localization, locale) {
 
 function Text(interaction, commandName, responseName, values = {}) {
     const response = localizations[commandName]?.responses?.[responseName];
-    if (!response)
+    if (!response) {
         throw new Error(`Missing localization: ${commandName}.${responseName}`);
+    }
 
     return GetLocalizedText(response, interaction.locale).replace(/\{(\w+)\}/g, (placeholder, key) => values[key] ?? placeholder);
 }
 
 function ApplyLocalizations(command) {
     const commandLocalization = localizations[command.name];
-    if (!commandLocalization)
+    if (!commandLocalization) {
         return command;
+    }
 
     command.description_localizations = {
         fr: GetLocalizedText(commandLocalization.description, 'fr'),
@@ -238,11 +240,12 @@ function ApplyLocalizations(command) {
     };
     for (const option of command.options ?? []) {
         const description = commandLocalization.options?.[option.name];
-        if (description)
+        if (description) {
             option.description_localizations = {
                 fr: GetLocalizedText(description, 'fr'),
                 'en-US': GetLocalizedText(description, 'en'),
             };
+        }
     }
     return command;
 }

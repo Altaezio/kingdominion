@@ -17,7 +17,7 @@ async function executeFighterList({ fighters, users, locale = 'en-US' }) {
         }],
     ]);
     const originalModules = new Map(
-        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]])
+        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]]),
     );
     for (const [modulePath, exports] of moduleMocks) {
         require.cache[modulePath] = {
@@ -44,10 +44,12 @@ async function executeFighterList({ fighters, users, locale = 'en-US' }) {
     }
     finally {
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 }

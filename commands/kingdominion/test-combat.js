@@ -31,31 +31,37 @@ function resolveConfiguration(interaction) {
     const teams = getBoolean('teams') ?? false;
     const teamCount = getInteger('team-count') ?? 2;
 
-    if (!Number.isInteger(fighterCount) || fighterCount < 1)
+    if (!Number.isInteger(fighterCount) || fighterCount < 1) {
         throw new Error('The fighter count must be at least 1.');
-    if (!Number.isInteger(teamCount) || teamCount < 2)
+    }
+    if (!Number.isInteger(teamCount) || teamCount < 2) {
         throw new Error('The team count must be at least 2.');
+    }
 
     let count = fighterCount;
     if (randomCount) {
-        if (maximum <= fighterCount)
+        if (maximum <= fighterCount) {
             throw new Error('Random fighter count requires a maximum greater than the minimum.');
+        }
 
         const candidates = [];
         for (let candidate = fighterCount; candidate <= maximum; candidate++) {
-            if (!teams || candidate % teamCount === 0)
+            if (!teams || candidate % teamCount === 0) {
                 candidates.push(candidate);
+            }
         }
-        if (candidates.length === 0)
+        if (candidates.length === 0) {
             throw new Error('No fighter count in the range is divisible by the number of teams.');
+        }
 
         const seed = getString('seed') ?? `test-combat-${Date.now()}`;
         const random = seededRandom(seed);
         count = candidates[Math.floor(random() * candidates.length)];
     }
 
-    if (teams && count % teamCount !== 0)
+    if (teams && count % teamCount !== 0) {
         throw new Error(`The fighter count (${count}) is not divisible by the team count (${teamCount}).`);
+    }
 
     return { fighterCount: count, teams, teamCount };
 }
@@ -70,33 +76,33 @@ module.exports = {
             option.setName('fighter-count')
                 .setDescription('Nombre de combattants à créer')
                 .setMinValue(1)
-                .setMaxValue(100)
+                .setMaxValue(100),
         )
         .addBooleanOption(option =>
             option.setName('random')
-                .setDescription('Choisir aléatoirement le nombre de combattants')
+                .setDescription('Choisir aléatoirement le nombre de combattants'),
         )
         .addIntegerOption(option =>
             option.setName('maximum')
                 .setDescription('Nombre maximum de combattants')
                 .setMinValue(0)
-                .setMaxValue(100)
+                .setMaxValue(100),
         )
         .addBooleanOption(option =>
             option.setName('teams')
-                .setDescription('Créer les combattants en équipes')
+                .setDescription('Créer les combattants en équipes'),
         )
         .addIntegerOption(option =>
             option.setName('team-count')
                 .setDescription('Nombre d’équipes')
                 .setMinValue(2)
-                .setMaxValue(100)
+                .setMaxValue(100),
         )
         .addStringOption(option =>
             option.setName('seed')
                 .setDescription('Seed du combat pour le rendre reproductible')
                 .setMinLength(1)
-                .setMaxLength(100)
+                .setMaxLength(100),
         ),
     async execute(interaction) {
         const { Text } = require('../../source/discord/commandLocalizations.js');
@@ -128,7 +134,7 @@ module.exports = {
                 `Test Combat Fighter ${index}`,
                 '⚔️',
                 teamId,
-                { modifierMode: 'random' }
+                { modifierMode: 'random' },
             );
             fighterIds.push(String(fighter.id));
         }
@@ -143,5 +149,5 @@ module.exports = {
             fighterIds,
             maxFightersPerUser: 100,
         }, { forceSingleChannel: true });
-    }
+    },
 };

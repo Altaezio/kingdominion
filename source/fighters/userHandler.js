@@ -11,14 +11,14 @@ module.exports = {
         if (!Object.prototype.hasOwnProperty.call(config.users, user.id)) {
             config.users[user.id] = {
                 'id': config.nextUserNumber,
-                'name': user.globalName ?? user.username
+                'name': user.globalName ?? user.username,
             };
             config.nextUserNumber++;
             const data = JSON.stringify(config, null, 4);
             fs.writeFileSync(guildData.getFilePath('users.json'), data);
             {
                 const currentTime = new Date();
-                console.log('[' + currentTime.toLocaleString('fr-FR') + `]: New user created ${user.id} to ${config.users[user.id]}`);
+                console.log(`[${ currentTime.toLocaleString('fr-FR') }]: New user created ${user.id} to ${config.users[user.id]}`);
             }
         }
         return config.users[user.id];
@@ -57,4 +57,4 @@ module.exports = {
         console.assert(userId !== undefined, `User with local id ${userLocalId} was not found in config users`);
         return userId;
     },
-}
+};

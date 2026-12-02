@@ -11,7 +11,9 @@ test('cross movement turns directional events into cardinal position changes', (
     };
     const arenaManager = {
         GetObjectPosition: () => ({ x: 2, y: 3 }),
-        MoveObjectXY: (...args) => { movedTo = args; },
+        MoveObjectXY: (...args) => {
+            movedTo = args;
+        },
     };
 
     simpleCrossMove.ProcessEvent(barrack, 'fighter', arenaManager, {
@@ -36,7 +38,9 @@ test('cross movement ignores unrelated events and fighters out of combat', () =>
     };
     const arenaManager = {
         GetObjectPosition: () => ({ x: 1, y: 1 }),
-        MoveObjectXY: () => { moveCount++; },
+        MoveObjectXY: () => {
+            moveCount++;
+        },
     };
     const event = {
         id: 'moveInDirection',

@@ -12,8 +12,9 @@ module.exports = {
             try {
                 guildData.run(guild.id, () => {
                     const settings = guildData.getSettings();
-                    if (settings.automatedSeasonEnabled === true)
+                    if (settings.automatedSeasonEnabled === true) {
                         gameScheduler.ScheduleAutomatedSeason(client, guild.id, settings);
+                    }
                 });
                 console.log(`[${currentTime.toLocaleString('fr-FR')}] Scheduled automated seasons in ${guild.name}`);
             }

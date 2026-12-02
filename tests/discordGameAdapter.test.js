@@ -21,7 +21,9 @@ test('Discord output localizes, records, and routes logs by channel', async t =>
 
     await guildData.run(guildId, async () => {
         arenaManager.ResetArena();
-        const importantChannel = { async send(message) { sentMessages.push({ channel: 'important', ...message }); } };
+        const importantChannel = { async send(message) {
+            sentMessages.push({ channel: 'important', ...message });
+        } };
         const role = { id: 'kingdominion-role', name: 'Kingdominion' };
         const summaryChannel = {
             guild: {
@@ -33,7 +35,9 @@ test('Discord output localizes, records, and routes logs by channel', async t =>
                     },
                 },
             },
-            async send(message) { sentMessages.push({ channel: 'summary', ...message }); },
+            async send(message) {
+                sentMessages.push({ channel: 'summary', ...message });
+            },
         };
         const output = discordGameAdapter.CreateOutput({
             detail: channel,
@@ -135,8 +139,12 @@ test('buffered combat logs flush once per destination channel on close', async t
 
     const sent = { detail: [], important: [] };
     const output = discordGameAdapter.CreateOutput({
-        detail: { async send(message) { sent.detail.push(message); } },
-        important: { async send(message) { sent.important.push(message); } },
+        detail: { async send(message) {
+            sent.detail.push(message);
+        } },
+        important: { async send(message) {
+            sent.important.push(message);
+        } },
     }, 'en-US');
 
     output.startLog();
@@ -173,7 +181,9 @@ test('sendError flushes any open combat log buffer before reporting the error', 
     t.after(() => {
         arenaManager.AppendLogEntry = originalAppendLogEntry;
     });
-    arenaManager.AppendLogEntry = () => {};
+    arenaManager.AppendLogEntry = () => {
+        /* empty */
+    };
 
     const sentMessages = [];
     const channel = {
@@ -254,7 +264,7 @@ test('RunCombat routes configured channel levels and rejects unavailable configu
     settings.reportChannelId = 'missing';
     assert.throws(
         () => discordGameAdapter.RunCombat(invocationChannel, 'seed', options),
-        /Configured reportChannelId channel 'missing' is unavailable/
+        /Configured reportChannelId channel 'missing' is unavailable/,
     );
 });
 
@@ -291,7 +301,9 @@ test('RunCombat can route every test-combat message to one channel despite norma
         importantLogsChannelId: 'important',
         reportChannelId: 'summary',
     });
-    arenaManager.AppendLogEntry = () => {};
+    arenaManager.AppendLogEntry = () => {
+        /* empty */
+    };
     let output;
     gameEngine.RunCombat = receivedOutput => {
         output = receivedOutput;

@@ -10,7 +10,7 @@ module.exports = {
                 .setDescription('The fighter whose history you want to see.')
                 .setMinLength(3)
                 .setAutocomplete(true)
-                .setRequired(true)
+                .setRequired(true),
         ),
     async execute(interaction) {
         const barracks = require('../../source/fighters/barracks.js');
@@ -41,25 +41,27 @@ module.exports = {
                     icon: entry.icon,
                     name: entry.name,
                     date: new Date(entry.changedAt).toLocaleString(interaction.locale),
-                })
+                }),
             );
-            let includedEntries = [];
+            const includedEntries = [];
             for (const entry of previousEntries) {
                 const candidateLines = [...lines, ...includedEntries, entry];
-                if (candidateLines.join('\n').length > 1900)
+                if (candidateLines.join('\n').length > 1900) {
                     break;
+                }
                 includedEntries.push(entry);
             }
             lines.push(...includedEntries);
             const omittedCount = previousEntries.length - includedEntries.length;
-            if (omittedCount > 0)
+            if (omittedCount > 0) {
                 lines.push(Text(interaction, 'fighter-history', 'older', { count: omittedCount }));
+            }
         }
 
         await interaction.reply({
             content: lines.join('\n'),
             allowedMentions: { parse: [] },
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
     async autocomplete(interaction) {

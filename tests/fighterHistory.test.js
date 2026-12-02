@@ -6,7 +6,7 @@ const { MessageFlags } = require('discord.js');
 const fighterHistoryCommand = require('../commands/kingdominion/fighter-history.js');
 const barracks = require('../source/fighters/barracks.js');
 const guildData = require('../source/persistence/guildData.js');
-const userHandler = require('../source/fighters/userHandler.js');
+require('../source/fighters/userHandler.js');
 
 async function withGuildData(t, callback) {
     const guildId = `906${Date.now()}${Math.floor(Math.random() * 1000000)}`;
@@ -110,11 +110,11 @@ test('fighter-history autocomplete prioritizes the current user and returns at m
             Array.from({ length: 30 }, (_, index) => [
                 String(index),
                 { id: index, name: `Alpha ${index}`, icon: '🐉', userLocalId: index === 29 ? 42 : 7 },
-            ])
+            ]),
         );
         fs.writeFileSync(
             guildData.getFilePath('users.json'),
-            JSON.stringify({ users: { 'history-user': { id: 42 } }, nextUserNumber: 43 })
+            JSON.stringify({ users: { 'history-user': { id: 42 } }, nextUserNumber: 43 }),
         );
 
         let choices;

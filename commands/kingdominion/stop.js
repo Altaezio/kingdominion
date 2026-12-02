@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const schedule = require('node-schedule');
 const guildData = require('../../source/persistence/guildData.js');
 
@@ -9,7 +9,7 @@ module.exports = {
         .setDescription('Arrête complêtement le combat en cours')
         .addBooleanOption(option =>
             option.setName('stop-all')
-                .setDescription('Option pour arrêter le jeu entier (default False)')
+                .setDescription('Option pour arrêter le jeu entier (default False)'),
         ),
     async execute(interaction) {
         await interaction.deferReply();
@@ -18,11 +18,10 @@ module.exports = {
         const stopAll = interaction.options.getBoolean('stop-all') ?? false;
 
         const arenaManager = require('../../source/combat/arenaManager.js');
-        const arena = arenaManager.GetArena();
 
         if (!stopAll) {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Stopping the current fight`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Stopping the current fight`);
 
             arenaManager.SetState('finished');
             arenaManager.SaveArena(`${currentTime.toLocaleDateString('fr-FR').replaceAll('/', '-')}_currentArena`);
@@ -31,11 +30,11 @@ module.exports = {
         }
         else {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Stopping the entire game`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Stopping the entire game`);
 
             const canceled = schedule.cancelJob(`runningGame:${guildData.getGuildId()}`);
             if (!canceled) {
-                console.error('[' + currentTime.toLocaleString('fr-FR') + `]: Game not stopped`);
+                console.error(`[${ currentTime.toLocaleString('fr-FR') }]: Game not stopped`);
                 await interaction.editReply({ content: Text(interaction, 'stop', 'failed') });
             }
             else {

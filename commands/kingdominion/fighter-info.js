@@ -10,19 +10,19 @@ module.exports = {
                 .setDescription('Le nom de ton combattant')
                 .setMinLength(3)
                 .setAutocomplete(true)
-                .setRequired(true)
+                .setRequired(true),
         )
         .addBooleanOption(option =>
             option.setName('in-combat')
-                .setDescription('Afficher les modificateurs du combat en cours (par défaut si un combat est en cours)')
+                .setDescription('Afficher les modificateurs du combat en cours (par défaut si un combat est en cours)'),
         ),
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        const barracks = require(`../../source/fighters/barracks.js`);
+        const barracks = require('../../source/fighters/barracks.js');
         const arenaManager = require('../../source/combat/arenaManager.js');
-        const userHandler = require(`../../source/fighters/userHandler.js`);
-        const modifierManager = require(`../../source/modifiers/modifierManager.js`);
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const modifierManager = require('../../source/modifiers/modifierManager.js');
         const modifierLocalizations = require('../../source/modifiers/modifierLocalizations.js');
         const { Text } = require('../../source/discord/commandLocalizations.js');
 
@@ -36,7 +36,7 @@ module.exports = {
         const arena = arenaManager.GetArena();
         const combatInfo = interaction.options.getBoolean('in-combat') ?? arena?.state === 'battling';
         if (combatInfo && !arena) {
-            console.error(`No arena loaded`);
+            console.error('No arena loaded');
             await interaction.editReply({ content: Text(interaction, 'fighter-info', 'noArena') });
             return;
         }
@@ -78,8 +78,8 @@ module.exports = {
         modifierIds.forEach(modId => {
             const mod = modifiers[modId];
             modifiersText = modifiersText.concat(`\n - **${modifierLocalizations.GetName(mod.id, interaction.locale)}** (*${mod.type}*), ${modifierLocalizations.GetDescription(mod.id, interaction.locale)}.`);
-            if ((combatInfo && fighterData && fighterData.modifierData.hasOwnProperty(mod.id) ||
-                !combatInfo && fighter.baseModifierData.hasOwnProperty(mod.id))) {
+            if ((combatInfo && fighterData && Object.hasOwn(fighterData.modifierData, mod.id) ||
+                !combatInfo && Object.hasOwn(fighter.baseModifierData, mod.id))) {
 
                 let dataKeys;
                 if (combatInfo && fighterData) {
@@ -89,7 +89,7 @@ module.exports = {
                     dataKeys = Object.keys(fighter.baseModifierData[mod.id]);
                 }
                 if (dataKeys.length > 0) {
-                    modifiersText = modifiersText.concat(` __Data__`);
+                    modifiersText = modifiersText.concat(' __Data__');
                     dataKeys.forEach(key => {
                         if (combatInfo && fighterData) {
                             modifiersText = modifiersText.concat(` ${key}: **${fighterData.modifierData[mod.id][key]}**.`);
@@ -103,7 +103,7 @@ module.exports = {
         });
         let msg = `${fighter.icon}\n${Text(interaction, 'fighter-info', 'name')} : **${fighter.name}**\n${Text(interaction, 'fighter-info', 'player')} : **${user.name}**\n${Text(interaction, 'fighter-info', 'wins')} : **${fighter.wins ?? 0}**\n${Text(interaction, 'fighter-info', 'losses')} : **${fighter.losses ?? 0}**\n${Text(interaction, 'fighter-info', 'kills')} : **${fighter.kills ?? 0}**\n${modifiersText}`;
         if (combatInfo && fighterData && fighterData.isOutOfCombat) {
-            msg = Text(interaction, 'fighter-info', 'outOfCombat') + '\n' + msg;
+            msg = `${Text(interaction, 'fighter-info', 'outOfCombat')}\n${msg}`;
         }
         await interaction.editReply({ content: msg });
     },

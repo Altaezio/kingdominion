@@ -13,31 +13,37 @@ module.exports = function createSingleTargetAttack({
         tags: ['physical'],
 
         GatherWantedInfo(info) {
-            if (!Object.hasOwn(info, 'visibleEnemies'))
+            if (!Object.hasOwn(info, 'visibleEnemies')) {
                 info.visibleEnemies = [];
+            }
         },
 
-        GatherInfo(barrack, fighterId, arenaManager, info) {
-            if (Object.hasOwn(info, 'damage'))
+        GatherInfo(_barrack, _fighterId, _arenaManager, info) {
+            if (Object.hasOwn(info, 'damage')) {
                 info.damage = damage;
-            if (Object.hasOwn(info, 'reachMin'))
+            }
+            if (Object.hasOwn(info, 'reachMin')) {
                 info.reachMin = reachMin;
-            if (Object.hasOwn(info, 'reachMax'))
+            }
+            if (Object.hasOwn(info, 'reachMax')) {
                 info.reachMax = reachMax;
+            }
         },
 
-        ProcessEvent(barrack, fighterId, arenaManager, event) {
+        ProcessEvent(barrack, fighterId, _arenaManager, event) {
             if (event.id !== 'sendDamage' ||
                 event.executor !== fighterId ||
                 event.modifierId !== this.id ||
                 event.timing !== 'during' ||
                 event.isMissed
-            )
+            ) {
                 return;
+            }
 
             const fighter = barrack.GetFighterHolder().allFighters[fighterId];
-            if (fighter.outOfCombat)
+            if (fighter.outOfCombat) {
                 return;
+            }
 
             console.assert(event.targets.length === 1, `${this.id} should only have one target`);
             event.targets.forEach(target => {
@@ -56,12 +62,13 @@ module.exports = function createSingleTargetAttack({
             });
         },
 
-        GetCommand(barrack, fighterId, arenaManager, info) {
+        GetCommand(_barrack, fighterId, arenaManager, info) {
             const fighterPosition = arenaManager.GetObjectPosition(fighterId);
             const visibleEnemies = info.visibleEnemies ?? [];
             const target = this.GetClosestVisibleEnemy(fighterPosition, visibleEnemies);
-            if (!target)
+            if (!target) {
                 return undefined;
+            }
 
             const distance = manhattanDistance(target.position, fighterPosition);
             if (distance < reachMin) {

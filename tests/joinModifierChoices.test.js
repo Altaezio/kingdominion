@@ -6,7 +6,7 @@ const joinModifierChoices = require('../source/discord/joinModifierChoices.js');
 test('/join keeps only name and icon options', () => {
     assert.deepEqual(
         joinCommand.data.toJSON().options.map(option => option.name),
-        ['name', 'icon']
+        ['name', 'icon'],
     );
 });
 
@@ -55,7 +55,7 @@ test('missed-survey catch-up offers mode buttons then one menu per survey', asyn
     const result = await joinModifierChoices.ChooseMissedSurveyModifiers(
         interaction,
         surveyHistory,
-        modifierManager
+        modifierManager,
     );
 
     assert.deepEqual(result, { mode: 'choose', choices: ['health', 'simpleAttack'] });
@@ -101,7 +101,7 @@ test('missed-survey catch-up accepts base-only and random modes without promptin
         const result = await joinModifierChoices.ChooseMissedSurveyModifiers(
             interaction,
             [{ id: 'missed', modifierIds: ['health'] }],
-            { GetModifier: id => ({ id }) }
+            { GetModifier: id => ({ id }) },
         );
 
         assert.deepEqual(result, { mode, choices: [] });
@@ -135,7 +135,7 @@ test('missed-survey catch-up clears its prompt when the interaction collector ti
     const result = await joinModifierChoices.ChooseMissedSurveyModifiers(
         interaction,
         [],
-        { GetModifier: id => ({ id }) }
+        { GetModifier: id => ({ id }) },
     );
 
     assert.equal(result, undefined);
@@ -159,6 +159,6 @@ test('missed-survey catch-up rethrows errors other than collector timeouts', asy
 
     await assert.rejects(
         joinModifierChoices.ChooseMissedSurveyModifiers(interaction, [], { GetModifier: id => ({ id }) }),
-        /unexpected collector failure/
+        /unexpected collector failure/,
     );
 });

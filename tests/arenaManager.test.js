@@ -38,7 +38,7 @@ test('arena seeds reproduce random values and valid spawn positions', async t =>
         arenaManager.SetSeed('repeatable-seed');
         assert.deepEqual(
             [arenaManager.Random(), arenaManager.Random(), arenaManager.Random()],
-            firstSequence
+            firstSequence,
         );
 
         arenaManager.SetSeed('spawn-seed');
@@ -48,7 +48,7 @@ test('arena seeds reproduce random values and valid spawn positions', async t =>
         assert.equal(new Set(firstSpawnPoints.map(({ x, y }) => `${x};${y}`)).size, 4);
         assert.ok(firstSpawnPoints.every(({ x, y }) =>
             Number.isInteger(x) && Number.isInteger(y) &&
-            x >= 0 && x < arena.width && y >= 0 && y < arena.height
+            x >= 0 && x < arena.width && y >= 0 && y < arena.height,
         ));
         assert.deepEqual(arenaManager.GetSpawnPoints(0), []);
         assert.deepEqual(arenaManager.GetSpawnPoints(arena.width * arena.height + 1), []);

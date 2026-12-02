@@ -15,8 +15,12 @@ test('/show-map privately displays the current localized map', async t => {
     let reply;
     await showMapCommand.execute({
         locale: 'en-US',
-        async deferReply(payload) { deferred = payload; },
-        async editReply(payload) { reply = payload; },
+        async deferReply(payload) {
+            deferred = payload;
+        },
+        async editReply(payload) {
+            reply = payload;
+        },
     });
 
     assert.equal(deferred.flags, MessageFlags.Ephemeral);

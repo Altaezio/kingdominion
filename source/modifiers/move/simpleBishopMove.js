@@ -5,10 +5,12 @@ module.exports = {
     type: 'move',
     tags: ['movement'],
 
-    GatherWantedInfo(info) {
+    GatherWantedInfo(_info) {
+        /* empty */
     },
 
-    GatherInfo(barrack, fighterId, arenaManager, info) {
+    GatherInfo(_barrack, _fighterId, _arenaManager, _info) {
+        /* empty */
     },
 
     ProcessEvent(barrack, fighterId, arenaManager, event) {
@@ -16,28 +18,34 @@ module.exports = {
             event.id !== 'moveInDirection' ||
             event.executor !== fighterId ||
             event.timing !== 'during'
-        )
+        ) {
             return;
+        }
 
         const fighter = barrack.GetFighterHolder().allFighters[fighterId];
-        if (fighter.outOfCombat)
+        if (fighter.outOfCombat) {
             return;
+        }
 
         const fighterPos = arenaManager.GetObjectPosition(fighterId);
         let newX = fighterPos.x;
         let newY = fighterPos.y;
-        if (event.direction.includes('east'))
+        if (event.direction.includes('east')) {
             newX += event.amount;
-        else if (event.direction.includes('west'))
+        }
+        else if (event.direction.includes('west')) {
             newX -= event.amount;
-        if (event.direction.includes('north'))
+        }
+        if (event.direction.includes('north')) {
             newY += event.amount;
-        else if (event.direction.includes('south'))
+        }
+        else if (event.direction.includes('south')) {
             newY -= event.amount;
+        }
         arenaManager.MoveObjectXY(fighterId, newX, newY);
     },
 
-    GetCommand(barrack, fighterId, arenaManager, info, instruction) {
+    GetCommand(_barrack, fighterId, arenaManager, _info, instruction) {
         let commands;
         if (instruction?.type === 'instruction' && instruction.id === 'moveAwayFromClosest') {
             const fighterPos = arenaManager.GetObjectPosition(fighterId);
@@ -88,8 +96,9 @@ module.exports = {
                             verticalDirections.flatMap(verticalDirection => {
                                 const xStep = horizontalDirection === 'east' ? 1 : -1;
                                 const yStep = verticalDirection === 'north' ? 1 : -1;
-                                if (!canMoveTo(arenaManager, fighterPos, xStep, yStep))
+                                if (!canMoveTo(arenaManager, fighterPos, xStep, yStep)) {
                                     return [];
+                                }
                                 return [createMoveCommand(
                                     this.id,
                                     fighterId,
@@ -97,7 +106,7 @@ module.exports = {
                                     instruction.reach,
                                     enemy.id,
                                 )];
-                            })
+                            }),
                         );
                     });
             }

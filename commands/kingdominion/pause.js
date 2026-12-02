@@ -1,5 +1,4 @@
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const schedule = require('node-schedule');
+const { SlashCommandBuilder } = require('discord.js');
 const discordGameAdapter = require('../../source/discord/discordGameAdapter.js');
 
 module.exports = {
@@ -9,7 +8,7 @@ module.exports = {
         .setDescription('Pause ou dépause le combat en cours')
         .addBooleanOption(option =>
             option.setName('toggle')
-                .setDescription('Toggle pour être sûr de l\'état')
+                .setDescription('Toggle pour être sûr de l\'état'),
         ),
     async execute(interaction) {
         await interaction.deferReply();

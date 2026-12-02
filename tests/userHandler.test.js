@@ -37,7 +37,7 @@ test('userHandler creates users once and resolves guild-local and Discord identi
         assert.equal(userHandler.GetLocalUserByDiscordId('unknown-discord-user'), undefined);
 
         const savedConfig = JSON.parse(
-            fs.readFileSync(path.join(guildDirectory, 'users.json'), 'utf8')
+            fs.readFileSync(path.join(guildDirectory, 'users.json'), 'utf8'),
         );
         assert.deepEqual(savedConfig, {
             users: {

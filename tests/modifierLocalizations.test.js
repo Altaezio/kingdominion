@@ -14,15 +14,15 @@ test('modifier names and descriptions resolve in French and English locales', ()
 test('unknown or missing modifier translations fail explicitly', () => {
     assert.throws(
         () => modifierLocalizations.GetName('notRegistered', 'en'),
-        /Missing modifier name localization: notRegistered/
+        /Missing modifier name localization: notRegistered/,
     );
     assert.throws(
         () => modifierLocalizations.GetDescription('notRegistered', 'fr'),
-        /Missing modifier description localization: notRegistered/
+        /Missing modifier description localization: notRegistered/,
     );
     assert.throws(
         () => modifierLocalizations.ValidateModifierLocalization('notRegistered'),
-        /Missing modifier name localization: notRegistered/
+        /Missing modifier name localization: notRegistered/,
     );
 });
 

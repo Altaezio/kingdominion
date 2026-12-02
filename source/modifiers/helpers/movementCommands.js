@@ -2,8 +2,9 @@ const { manhattanDistance } = require('./distance.js');
 
 function findClosestEnemies(enemies, getDistance) {
     const candidates = enemies.map(enemy => ({ enemy, distance: getDistance(enemy) }));
-    if (candidates.length === 0)
+    if (candidates.length === 0) {
         return undefined;
+    }
 
     const distance = Math.min(...candidates.map(candidate => candidate.distance));
     return {
@@ -15,12 +16,14 @@ function findClosestEnemies(enemies, getDistance) {
 }
 
 function canMoveTo(arenaManager, position, xDirection, yDirection, distance = 1) {
-    if (typeof arenaManager.GetArena !== 'function')
+    if (typeof arenaManager.GetArena !== 'function') {
         return true;
+    }
 
     const arena = arenaManager.GetArena();
-    if (!arena || !Number.isFinite(arena.width) || !Number.isFinite(arena.height))
+    if (!arena || !Number.isFinite(arena.width) || !Number.isFinite(arena.height)) {
         return false;
+    }
 
     const x = position.x + xDirection * distance;
     const y = position.y + yDirection * distance;

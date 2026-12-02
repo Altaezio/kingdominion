@@ -6,7 +6,7 @@ module.exports = {
 
     ShuffleInPlace(array, random = Math.random) {
         for (let i = array.length - 1; i > 0; i--) {
-            let j = Math.floor(random() * (i + 1)); // random index from 0 to i
+            const j = Math.floor(random() * (i + 1));
 
             // swap elements array[i] and array[j]
             // we use "destructuring assignment" syntax to achieve that
@@ -15,5 +15,5 @@ module.exports = {
             // let t = array[i]; array[i] = array[j]; array[j] = t
             [array[i], array[j]] = [array[j], array[i]];
         }
-    }
-}
+    },
+};

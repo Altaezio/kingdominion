@@ -10,7 +10,7 @@ module.exports = {
                 .setDescription('The name of your fighter.')
                 .setMinLength(3)
                 .setAutocomplete(true)
-                .setRequired(true)
+                .setRequired(true),
         ),
     async execute(interaction) {
         const { Text } = require('../../source/discord/commandLocalizations.js');

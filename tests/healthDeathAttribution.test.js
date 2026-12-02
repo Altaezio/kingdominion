@@ -57,8 +57,9 @@ test('health ignores missed and non-positive damage and records out-of-combat st
         { id: 'receiveDamage', targets: [2], timing: 'before', amount: 3, consequences: [] },
     ];
 
-    for (const event of ignoredEvents)
+    for (const event of ignoredEvents) {
         health.ProcessEvent({}, 2, arenaManager, event);
+    }
 
     assert.equal(fighterData[2].modifierData.health.currentHealth, 6);
     assert.ok(ignoredEvents.every(event => event.consequences.length === 0));

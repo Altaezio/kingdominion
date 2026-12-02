@@ -172,8 +172,9 @@ test('simple attack ignores missed, unrelated, and out-of-combat events', () => 
         { ...baseEvent, timing: 'before' },
     ];
 
-    for (const event of ignoredEvents)
+    for (const event of ignoredEvents) {
         simpleAttack.ProcessEvent(barrack, 'attacker', {}, event);
+    }
     assert.ok(ignoredEvents.every(event => event.consequences.length === 0));
 
     fighter.outOfCombat = true;

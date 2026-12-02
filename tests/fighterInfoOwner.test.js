@@ -58,7 +58,9 @@ test('fighter-info displays the fighter owner instead of the command user', asyn
                 getString: () => 'Alice',
                 getBoolean: () => false,
             },
-            async deferReply() {},
+            async deferReply() {
+                /* empty */
+            },
             async editReply(payload) {
                 reply = payload.content;
             },
@@ -70,15 +72,19 @@ test('fighter-info displays the fighter owner instead of the command user', asyn
         assert.doesNotMatch(reply, /command-user/);
     }
     finally {
-        if (originalCommand)
+        if (originalCommand) {
             require.cache[commandPath] = originalCommand;
-        else
+        }
+        else {
             delete require.cache[commandPath];
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

@@ -36,11 +36,11 @@ test('barracks name checks, owner rosters, autocomplete, and full-name lookups u
         assert.deepEqual(barracks.GetFightersForUser(1), [fighters['0'], fighters['3']]);
         assert.deepEqual(
             barracks.GetFightersForAutocomplete(1, 'AL').map(fighter => fighter.name),
-            ['Alice', 'Alice retired', 'Ally']
+            ['Alice', 'Alice retired', 'Ally'],
         );
         assert.deepEqual(
             barracks.GetFightersForAutocomplete(undefined, 'AL').map(fighter => fighter.name),
-            ['Alice', 'Ally', 'Alice retired']
+            ['Alice', 'Ally', 'Alice retired'],
         );
         assert.strictEqual(barracks.GetFighterById(0), fighters['0']);
         assert.strictEqual(barracks.GetFighterByName('Ally'), fighters['1']);
@@ -54,8 +54,9 @@ test('barracks adds modifiers without sharing default data and persists match re
     const originalGetModifier = modifierManager.GetModifier;
     const defaultData = { charges: 2 };
     modifierManager.GetModifier = id => {
-        if (id === 'missing')
+        if (id === 'missing') {
             return undefined;
+        }
         return id === 'shield' ? { id, defaultData } : { id };
     };
     t.after(() => {
@@ -103,7 +104,7 @@ test('barracks adds modifiers without sharing default data and persists match re
         assert.equal(holder.allFighters['1'].losses, 1);
 
         const savedFighters = JSON.parse(
-            fs.readFileSync(path.join(guildDirectory, 'fighters.json'), 'utf8')
+            fs.readFileSync(path.join(guildDirectory, 'fighters.json'), 'utf8'),
         ).allFighters;
         assert.equal(savedFighters['0'].wins, 4);
         assert.equal(savedFighters['1'].losses, 1);
@@ -133,7 +134,7 @@ test('CreateFighter initializes and persists fighter identity, stats, modifiers,
             {
                 modifierMode: expectedModifierOptions.mode,
                 modifierChoices: expectedModifierOptions.choices,
-            }
+            },
         );
 
         assert.equal(receivedModifierOptions.mode, 'choose');
@@ -154,7 +155,7 @@ test('CreateFighter initializes and persists fighter identity, stats, modifiers,
         assert.strictEqual(holder.allFighters['0'], fighter);
         assert.equal(holder.nextId, 1);
         const savedFighter = JSON.parse(
-            fs.readFileSync(path.join(guildDirectory, 'fighters.json'), 'utf8')
+            fs.readFileSync(path.join(guildDirectory, 'fighters.json'), 'utf8'),
         ).allFighters['0'];
         assert.deepEqual(savedFighter, fighter);
         assert.notStrictEqual(savedFighter.baseModifierData.health, healthDefaultData);

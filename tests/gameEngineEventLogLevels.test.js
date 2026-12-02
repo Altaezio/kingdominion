@@ -53,8 +53,9 @@ test('combat events route detailed and important logs and retain death summaries
     });
     mockModule(modulePaths[5], {
         ValidateEvent(event) {
-            if (event.targets === undefined)
+            if (event.targets === undefined) {
                 event.targets = [];
+            }
             return event;
         },
     });
@@ -94,13 +95,16 @@ test('combat events route detailed and important logs and retain death summaries
     }
     finally {
         delete require.cache[gameEnginePath];
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

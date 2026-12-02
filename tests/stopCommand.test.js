@@ -29,8 +29,12 @@ test('/stop archives the current arena and resets it', async t => {
     let reply;
     await stopCommand.execute({
         options: { getBoolean: () => false },
-        async deferReply() { deferred = true; },
-        async editReply(payload) { reply = payload; },
+        async deferReply() {
+            deferred = true;
+        },
+        async editReply(payload) {
+            reply = payload;
+        },
     });
 
     assert.equal(deferred, true);
@@ -67,12 +71,18 @@ test('/stop-all reports successful and unsuccessful schedule cancellation', asyn
         canceledJobs.push(name);
         return cancellationResult;
     };
-    console.error = () => {};
+    console.error = () => {
+        /* empty */
+    };
 
     const interaction = {
         options: { getBoolean: () => true },
-        async deferReply() {},
-        async editReply(payload) { replies.push(payload); },
+        async deferReply() {
+            /* empty */
+        },
+        async editReply(payload) {
+            replies.push(payload);
+        },
     };
 
     await stopCommand.execute(interaction);

@@ -24,7 +24,8 @@ module.exports = {
             const newCommand = require(`../${command.category}/${command.data.name}.js`);
             interaction.client.commands.set(newCommand.data.name, newCommand);
             await interaction.reply({ content: Text(interaction, 'reload-command', 'reloaded', { name: newCommand.data.name }), flags: MessageFlags.Ephemeral });
-        } catch (error) {
+        }
+        catch (error) {
             console.error(error);
             await interaction.reply({ content: Text(interaction, 'reload-command', 'error', { name: command.data.name, error: error.message }), flags: MessageFlags.Ephemeral });
         }

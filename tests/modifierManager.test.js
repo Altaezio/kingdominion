@@ -91,11 +91,11 @@ test('survey pool IDs map to loaded modifiers and unknown IDs are rejected', () 
         modifierPool.SelectModifiersForSurvey = () => ['notLoaded'];
         assert.throws(
             () => modifierManager.GetSurveyableModifiers(),
-            /Survey pool contains unknown modifier: notLoaded/
+            /Survey pool contains unknown modifier: notLoaded/,
         );
         assert.throws(
             () => modifierManager.SelectModifiersForSurvey(1),
-            /Survey pool contains unknown modifier: notLoaded/
+            /Survey pool contains unknown modifier: notLoaded/,
         );
     }
     finally {
@@ -110,6 +110,6 @@ test('random survey selection returns loaded non-default modifiers', () => {
     assert.equal(modifiers.length, 5);
     assert.equal(new Set(modifiers.map(modifier => modifier.id)).size, 5);
     assert.ok(modifiers.every(modifier =>
-        !modifierPool.GetDefaultModifierIds().includes(modifier.id)
+        !modifierPool.GetDefaultModifierIds().includes(modifier.id),
     ));
 });

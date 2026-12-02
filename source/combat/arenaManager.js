@@ -8,8 +8,9 @@ module.exports = {
         const arena = this.GetArena();
         const actualSeed = seed ?? crypto.randomBytes(16).toString('hex');
         const seedText = String(actualSeed);
-        if (seedText.length === 0)
+        if (seedText.length === 0) {
             throw new Error('Combat seed cannot be empty');
+        }
 
         const seedHash = crypto.createHash('sha256').update(seedText).digest();
         arena.seed = seedText;
@@ -33,21 +34,21 @@ module.exports = {
 
     ArenaIsValid(arena) {
         if (!arena ||
-            !arena.hasOwnProperty('state') ||
-            !arena.hasOwnProperty('width') ||
-            !arena.hasOwnProperty('height') ||
-            !arena.hasOwnProperty('state') ||
-            !arena.hasOwnProperty('paused') ||
-            !arena.hasOwnProperty('width') ||
-            !arena.hasOwnProperty('height') ||
-            !arena.hasOwnProperty('map') ||
-            !arena.hasOwnProperty('fighterData') ||
-            !arena.hasOwnProperty('log') ||
-            !arena.hasOwnProperty('turn') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'state') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'width') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'height') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'state') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'paused') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'width') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'height') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'map') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'fighterData') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'log') ||
+            !Object.prototype.hasOwnProperty.call(arena, 'turn') ||
             !arena.turn ||
-            !arena.turn.hasOwnProperty('number') ||
-            !arena.turn.hasOwnProperty('turnOrder') ||
-            !arena.turn.hasOwnProperty('currentTurnTakerInd')) {
+            !Object.prototype.hasOwnProperty.call(arena.turn, 'number') ||
+            !Object.prototype.hasOwnProperty.call(arena.turn, 'turnOrder') ||
+            !Object.prototype.hasOwnProperty.call(arena.turn, 'currentTurnTakerInd')) {
 
             return false;
         }
@@ -60,34 +61,36 @@ module.exports = {
         }
         catch (error) {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Error loading ${arenaName}: \n${error}`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Error loading ${arenaName}: \n${error}`);
         }
         if (!this.ArenaIsValid(loadedArenas.get(guildData.getDataContextKey()))) {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Invalid properties. Reseting arena`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Invalid properties. Reseting arena`);
             this.ResetArena();
         }
         {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Arena loaded`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Arena loaded`);
         }
     },
 
     GetArena(arenaName = 'currentArena') {
-        if (loadedArenas.get(guildData.getDataContextKey()) === undefined)
+        if (loadedArenas.get(guildData.getDataContextKey()) === undefined) {
             this.LoadArena(arenaName);
+        }
         return loadedArenas.get(guildData.getDataContextKey());
     },
 
     SaveArena(arenaName) {
         const arena = loadedArenas.get(guildData.getDataContextKey());
-        if (arena === undefined)
+        if (arena === undefined) {
             return;
+        }
         const currentTime = new Date();
         arena['date'] = currentTime.toLocaleString('fr-FR');
         const data = JSON.stringify(arena, null, 4);
         fs.writeFileSync(guildData.getFilePath(`${arenaName}.json`), data);
-        console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Arena \'${arenaName}\' saved`);
+        console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Arena '${arenaName}' saved`);
     },
 
     ResetArena() {
@@ -96,7 +99,7 @@ module.exports = {
             turn: {
                 number: 0,
                 turnOrder: [],
-                currentTurnTakerInd: 0
+                currentTurnTakerInd: 0,
             },
             paused: false,
             width: 5,
@@ -105,15 +108,16 @@ module.exports = {
             fighterData: {},
             log: [],
             eventHistory: [],
-            summaryLog: []
+            summaryLog: [],
         });
         this.SaveArena('currentArena');
     },
 
     RecordEvent(event, turnNumber) {
         const arena = this.GetArena();
-        if (!arena.hasOwnProperty('eventHistory'))
+        if (!Object.prototype.hasOwnProperty.call(arena, 'eventHistory')) {
             arena.eventHistory = [];
+        }
         arena.eventHistory.push({
             sequence: arena.eventHistory.length,
             timestamp: new Date().toISOString(),
@@ -121,8 +125,8 @@ module.exports = {
             event: structuredClone(event),
             stateAfter: {
                 map: structuredClone(arena.map),
-                fighterData: structuredClone(arena.fighterData)
-            }
+                fighterData: structuredClone(arena.fighterData),
+            },
         });
     },
 
@@ -136,20 +140,21 @@ module.exports = {
         console.assert(newState === 'initialisation' ||
             newState === 'battling' ||
             newState === 'finished',
-            `'${newState}' is not a proper state`);
+        `'${newState}' is not a proper state`);
         arena.state = newState;
         {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: arena state from ${oldState} to ${arena.state}`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: arena state from ${oldState} to ${arena.state}`);
         }
     },
 
     GetSpawnPositions(nToSpawn) {
-        let spawns = [];
+        const spawns = [];
         for (let i = 0; i < nToSpawn; i++) {
             let position = this.GetRandomPos();
-            while (spawns.indexOf(position) >= 0)
+            while (spawns.indexOf(position) >= 0) {
                 position = this.GetRandomPos();
+            }
             spawns.push(position);
         }
         return spawns;
@@ -172,8 +177,9 @@ module.exports = {
             return items;
         };
 
-        if (nToSpawn <= 0 || nToSpawn > positions.length)
+        if (nToSpawn <= 0 || nToSpawn > positions.length) {
             return [];
+        }
 
         shuffle(positions);
 
@@ -185,8 +191,9 @@ module.exports = {
         const nearestDistances = (points) => points.map((point, pointIndex) => {
             let nearest = Infinity;
             points.forEach((other, otherIndex) => {
-                if (pointIndex !== otherIndex)
+                if (pointIndex !== otherIndex) {
                     nearest = Math.min(nearest, distanceSquared(point, other));
+                }
             });
             return nearest;
         });
@@ -203,8 +210,9 @@ module.exports = {
         let bestScore = { spread: Infinity, minimum: -Infinity };
         const combinationLimit = 250000;
         let combinations = 1;
-        for (let index = 1; index <= nToSpawn; index++)
+        for (let index = 1; index <= nToSpawn; index++) {
             combinations = combinations * (positions.length - nToSpawn + index) / index;
+        }
 
         if (combinations <= combinationLimit) {
             const selected = [];
@@ -233,8 +241,9 @@ module.exports = {
                 let farthestPosition;
                 let farthestDistance = -1;
                 positions.forEach(position => {
-                    if (bestPoints.some(point => point.x === position.x && point.y === position.y))
+                    if (bestPoints.some(point => point.x === position.x && point.y === position.y)) {
                         return;
+                    }
                     const nearest = Math.min(...bestPoints.map(point => distanceSquared(position, point)));
                     if (nearest > farthestDistance) {
                         farthestPosition = position;
@@ -259,7 +268,7 @@ module.exports = {
         }
     },
 
-    GetObjectsAtPosition(x, y) {
+    GetObjectsAtPositionXY(x, y) {
         return this.GetObjectsAtPosition({ 'x': x, 'y': y });
     },
 
@@ -267,29 +276,33 @@ module.exports = {
         const arena = this.GetArena();
         if (!Number.isInteger(newPosition.x) || !Number.isInteger(newPosition.y) ||
             newPosition.x < 0 || newPosition.x >= arena.width ||
-            newPosition.y < 0 || newPosition.y >= arena.height)
+            newPosition.y < 0 || newPosition.y >= arena.height) {
             return false;
+        }
 
         const oldPosition = this.GetObjectPosition(objectId);
         console.assert(oldPosition != undefined, `Object ${objectId} not found`);
-        if (oldPosition === undefined)
+        if (oldPosition === undefined) {
             return false;
+        }
 
         const oldPositionStr = `${oldPosition.x};${oldPosition.y}`;
         const newPositionStr = `${newPosition.x};${newPosition.y}`;
 
         const oldInd = arena.map[oldPositionStr].indexOf(objectId);
         arena.map[oldPositionStr].splice(oldInd, 1);
-        if (!arena.map.hasOwnProperty(newPositionStr))
+        if (!Object.prototype.hasOwnProperty.call(arena.map, newPositionStr)) {
             arena.map[newPositionStr] = [];
+        }
         arena.map[newPositionStr] = arena.map[newPositionStr].concat(objectId);
         arena.map[newPositionStr].sort((firstId, secondId) =>
             Number(arena.fighterData[firstId]?.isOutOfCombat === true) -
-            Number(arena.fighterData[secondId]?.isOutOfCombat === true)
+            Number(arena.fighterData[secondId]?.isOutOfCombat === true),
         );
 
-        if (arena.map[oldPositionStr].length == 0)
+        if (arena.map[oldPositionStr].length == 0) {
             delete arena.map[oldPositionStr];
+        }
         return true;
     },
 
@@ -301,8 +314,9 @@ module.exports = {
     AddObjectsToPosition(objectIds, position) {
         const arena = this.GetArena();
         const positionStr = `${position.x};${position.y}`;
-        if (!arena.map.hasOwnProperty(positionStr))
+        if (!Object.prototype.hasOwnProperty.call(arena.map, positionStr)) {
             arena.map[positionStr] = [];
+        }
         arena.map[positionStr] = arena.map[positionStr].concat(objectIds);
     },
 
@@ -313,10 +327,10 @@ module.exports = {
 
     GetObjectPosition(objectId) {
         const arena = this.GetArena();
-        for (let key in arena.map) {
-            for (let subKey in arena.map[key]) {
+        for (const key in arena.map) {
+            for (const subKey in arena.map[key]) {
                 if (arena.map[key][subKey] == objectId) {
-                    let posArray = key.split(';');
+                    const posArray = key.split(';');
                     return { 'x': Number(posArray[0]), 'y': Number(posArray[1]) };
                 }
             }
@@ -324,15 +338,15 @@ module.exports = {
 
         {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: object with id ${objectId} not found in map:\n${this.GetMapVisualisation()}`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: object with id ${objectId} not found in map:\n${this.GetMapVisualisation()}`);
         }
         return undefined;
     },
 
     RemoveObject(objectId) {
         const arena = this.GetArena();
-        for (let key in arena.map) {
-            let index = arena.map[key].indexOf(objectId);
+        for (const key in arena.map) {
+            const index = arena.map[key].indexOf(objectId);
             if (index >= 0) {
                 arena.map[key].splice(index, 1);
             }
@@ -341,10 +355,10 @@ module.exports = {
 
     SortToLast(objectId) {
         const arena = this.GetArena();
-        for (let key in arena.map) {
-            let index = arena.map[key].indexOf(objectId);
+        for (const key in arena.map) {
+            const index = arena.map[key].indexOf(objectId);
             if (index >= 0) {
-                let temp = arena.map[key][index];
+                const temp = arena.map[key][index];
                 arena.map[key].splice(index, 1);
                 arena.map[key].push(temp);
             }
@@ -353,7 +367,7 @@ module.exports = {
 
     GetRandomPos() {
         const arena = this.GetArena();
-        let position = {};
+        const position = {};
         position.x = Math.floor(this.Random() * arena.width);
         position.y = Math.floor(this.Random() * arena.height);
         return position;
@@ -366,7 +380,7 @@ module.exports = {
         for (let y = arena.height - 1; y >= 0; y--) {
             for (let x = 0; x < arena.width; x++) {
                 const positionStr = `${x};${y}`;
-                if (arena.map.hasOwnProperty(positionStr)) {
+                if (Object.prototype.hasOwnProperty.call(arena.map, positionStr)) {
                     const fighterId = arena.map[positionStr][0];
                     if (arena.fighterData[fighterId].isOutOfCombat) {
                         visu = visu.concat('☠️');
@@ -391,8 +405,8 @@ module.exports = {
         arena.fighterData[fighter.id] = {
             isOutOfCombat: false,
             modifierIds: [...fighter.baseModifierIds],
-            modifierData: structuredClone(fighter.baseModifierData)
-        }
+            modifierData: structuredClone(fighter.baseModifierData),
+        };
     },
 
     AppendLogEntry(entry) {
@@ -402,19 +416,22 @@ module.exports = {
 
     AppendSummaryEntry(entry, turn) {
         const arena = this.GetArena();
-        if (!Array.isArray(arena.summaryLog))
+        if (!Array.isArray(arena.summaryLog)) {
             arena.summaryLog = [];
+        }
         arena.summaryLog.push({ ...entry, turn });
     },
 
     RecordDeath(fighterId, killerId, turn) {
         const arena = this.GetArena();
-        if (!Array.isArray(arena.summaryLog))
+        if (!Array.isArray(arena.summaryLog)) {
             arena.summaryLog = [];
-        if (arena.summaryLog.some(entry => String(entry.fighterId) === String(fighterId)))
+        }
+        if (arena.summaryLog.some(entry => String(entry.fighterId) === String(fighterId))) {
             return false;
+        }
 
         arena.summaryLog.push({ fighterId, killerId, turn });
         return true;
-    }
+    },
 };

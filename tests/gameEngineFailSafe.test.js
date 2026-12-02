@@ -39,11 +39,15 @@ test('combat fail-safe persists the paused arena state', async () => {
 
     mockModule(modulePaths[0], { getSettings: () => ({ maxFightersPerUser: 1 }) });
     mockModule(modulePaths[1], {
-        LoadAllFighters() {},
+        LoadAllFighters() {
+            /* empty */
+        },
         GetFighterHolder: () => fighterHolder,
     });
     mockModule(modulePaths[2], {
-        LoadArena() {},
+        LoadArena() {
+            /* empty */
+        },
         GetArena: () => arena,
         GetState: () => arena.state,
         GetObjectPosition: fighterId => ({ x: Number(fighterId), y: 0 }),
@@ -51,8 +55,19 @@ test('combat fail-safe persists the paused arena state', async () => {
             savedArenaStates.push({ name, paused: arena.paused });
         },
     });
-    mockModule(modulePaths[3], { LoadModifiers() {} });
-    mockModule(modulePaths[4], { sleep: async () => {}, ShuffleInPlace() {} });
+    mockModule(modulePaths[3], {
+        LoadModifiers() {
+            /* empty */
+        },
+    });
+    mockModule(modulePaths[4], {
+        sleep: async () => {
+            /* empty */
+        },
+        ShuffleInPlace() {
+            /* empty */
+        },
+    });
 
     const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     const originalGameEngine = require.cache[gameEnginePath];
@@ -60,9 +75,13 @@ test('combat fail-safe persists the paused arena state', async () => {
 
     try {
         const gameEngine = require('../source/combat/gameEngine.js');
-        gameEngine.NewTurn = async () => {};
+        gameEngine.NewTurn = async () => {
+            /* empty */
+        };
         await gameEngine.RunCombat({
-            async log() {},
+            async log() {
+                /* empty */
+            },
             async sendError(message) {
                 errors.push(message);
             },
@@ -79,13 +98,16 @@ test('combat fail-safe persists the paused arena state', async () => {
     }
     finally {
         delete require.cache[gameEnginePath];
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

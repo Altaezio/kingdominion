@@ -11,7 +11,9 @@ test('bishop movement turns diagonal events into diagonal position changes', () 
     };
     const arenaManager = {
         GetObjectPosition: () => ({ x: 2, y: 3 }),
-        MoveObjectXY: (...args) => { movedTo = args; },
+        MoveObjectXY: (...args) => {
+            movedTo = args;
+        },
     };
 
     simpleBishopMove.ProcessEvent(barrack, 'fighter', arenaManager, {
@@ -54,7 +56,9 @@ test('bishop movement does not move fighters out of combat', () => {
     };
     const arenaManager = {
         GetObjectPosition: () => ({ x: 1, y: 1 }),
-        MoveObjectXY: () => { moveCount++; },
+        MoveObjectXY: () => {
+            moveCount++;
+        },
     };
 
     simpleBishopMove.ProcessEvent(barrack, 'fighter', arenaManager, {

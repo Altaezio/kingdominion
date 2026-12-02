@@ -5,41 +5,43 @@ module.exports = {
     type: 'passive',
     tags: ['health'],
     defaultData: {
-        currentHealth: 10
+        currentHealth: 10,
     },
 
 
-    GatherWantedInfo(info) {
+    GatherWantedInfo(_info) {
+        /* empty */
     },
 
-    GatherInfo(barrack, fighterId, arenaManager, info) {
-        let fighterData = arenaManager.GetArena().fighterData[fighterId];
-        if (info.hasOwnProperty('currentHealth')) {
-            console.assert(fighterData.modifierData.hasOwnProperty(this.id), `Fighter ${fighterId} does not have health`);
-            console.assert(fighterData.modifierData[this.id].hasOwnProperty('currentHealth'), `Fighter ${fighterId} does not have health currentHealth`);
+    GatherInfo(_barrack, fighterId, arenaManager, info) {
+        const fighterData = arenaManager.GetArena().fighterData[fighterId];
+        if (Object.prototype.hasOwnProperty.call(info, 'currentHealth')) {
+            console.assert(Object.prototype.hasOwnProperty.call(fighterData.modifierData, this.id), `Fighter ${fighterId} does not have health`);
+            console.assert(Object.prototype.hasOwnProperty.call(fighterData.modifierData[this.id], 'currentHealth'), `Fighter ${fighterId} does not have health currentHealth`);
             info.currentHealth = fighterData.modifierData[this.id].currentHealth;
         }
-        if (info.hasOwnProperty('maxHealth')) {
+        if (Object.prototype.hasOwnProperty.call(info, 'maxHealth')) {
             info.maxHealth = MAX_HEALTH;
         }
     },
 
-    ProcessEvent(barrack, fighterId, arenaManager, event) {
+    ProcessEvent(_barrack, fighterId, arenaManager, event) {
         if (event.id === 'receiveDamage' &&
             event.targets.includes(fighterId) &&
             event.timing === 'during'
         ) {
-            console.assert(event.hasOwnProperty('amount'));
+            console.assert(Object.prototype.hasOwnProperty.call(event, 'amount'));
             let doTakeDamage = event.amount > 0;
-            if (doTakeDamage && event.hasOwnProperty('isMissed'))
+            if (doTakeDamage && Object.prototype.hasOwnProperty.call(event, 'isMissed')) {
                 doTakeDamage = !event.isMissed;
+            }
 
             if (doTakeDamage) {
                 const arena = arenaManager.GetArena();
-                console.assert(arena.fighterData.hasOwnProperty(fighterId), `Fighter ${fighterId} does not have mod data`);
+                console.assert(Object.prototype.hasOwnProperty.call(arena.fighterData, fighterId), `Fighter ${fighterId} does not have mod data`);
                 const fighterData = arena.fighterData[fighterId];
                 console.log(fighterData);
-                console.assert(fighterData.modifierData.hasOwnProperty(this.id), `Fighter ${fighterId} does not have health`);
+                console.assert(Object.prototype.hasOwnProperty.call(fighterData.modifierData, this.id), `Fighter ${fighterId} does not have health`);
                 fighterData.modifierData[this.id].currentHealth -= event.amount;
 
                 if (fighterData.modifierData[this.id].currentHealth <= 0) {
@@ -49,7 +51,7 @@ module.exports = {
                         executor: fighterId,
                         targets: [fighterId],
                         author: event.author,
-                        reason: 'notEnoughHealth'
+                        reason: 'notEnoughHealth',
                     };
                     event.consequences.push(lostEvent);
                 }
@@ -71,5 +73,5 @@ module.exports = {
         ) {
             arenaManager.GetArena().fighterData[fighterId].isOutOfCombat = true;
         }
-    }
-}
+    },
+};

@@ -47,12 +47,14 @@ function getLanguage(locale) {
 
 function getModifierText(modifierId, textType, locale) {
     const translation = texts[modifierId]?.[textType];
-    if (!translation)
+    if (!translation) {
         throw new Error(`Missing modifier ${textType} localization: ${modifierId}`);
+    }
 
     const text = translation[getLanguage(locale)];
-    if (typeof text !== 'string' || text.length === 0)
+    if (typeof text !== 'string' || text.length === 0) {
         throw new Error(`Missing ${getLanguage(locale)} modifier ${textType} localization: ${modifierId}`);
+    }
     return text;
 }
 

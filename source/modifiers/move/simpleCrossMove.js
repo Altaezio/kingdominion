@@ -1,4 +1,3 @@
-
 const { findClosestEnemies, createMoveCommand, manhattanDistance, canMoveTo } = require('../helpers/movementCommands.js');
 
 const DIRECTIONS = [
@@ -13,11 +12,12 @@ module.exports = {
     type: 'move',
     tags: ['movement'],
 
-
-    GatherWantedInfo(info) {
+    GatherWantedInfo(_info) {
+        /* empty */
     },
 
-    GatherInfo(barrack, fighterId, arenaManager, info) {
+    GatherInfo(_barrack, _fighterId, _arenaManager, _info) {
+        /* empty */
     },
 
     ProcessEvent(barrack, fighterId, arenaManager, event) {
@@ -31,20 +31,24 @@ module.exports = {
                 const fighterPos = arenaManager.GetObjectPosition(fighterId);
                 let newX = fighterPos.x;
                 let newY = fighterPos.y;
-                if (event.direction === 'east')
+                if (event.direction === 'east') {
                     newX += event.amount;
-                else if (event.direction === 'north')
+                }
+                else if (event.direction === 'north') {
                     newY += event.amount;
-                else if (event.direction === 'west')
+                }
+                else if (event.direction === 'west') {
                     newX -= event.amount;
-                else if (event.direction === 'south')
+                }
+                else if (event.direction === 'south') {
                     newY -= event.amount;
+                }
                 arenaManager.MoveObjectXY(fighterId, newX, newY);
             }
         }
     },
 
-    GetCommand(barrack, fighterId, arenaManager, info, instruction) {
+    GetCommand(_barrack, fighterId, arenaManager, _info, instruction) {
         let commands;
         if (instruction?.type === 'instruction' && instruction.id === 'moveAwayFromClosest') {
             const fighterPos = arenaManager.GetObjectPosition(fighterId);
@@ -55,8 +59,8 @@ module.exports = {
                     .filter(({ x, y }) =>
                         canMoveTo(arenaManager, fighterPos, x, y) &&
                         closest.enemies.every(enemy =>
-                            manhattanDistance(enemy.position, { x: fighterPos.x + x, y: fighterPos.y + y }) > closest.distance
-                        )
+                            manhattanDistance(enemy.position, { x: fighterPos.x + x, y: fighterPos.y + y }) > closest.distance,
+                        ),
                     )
                     .map(({ direction }) => createMoveCommand(this.id, fighterId, direction, instruction.reachMin));
             }
@@ -67,20 +71,24 @@ module.exports = {
             const closest = findClosestEnemies(enemies, enemy => manhattanDistance(enemy.position, fighterPos));
             if (closest) {
                 commands = closest.enemies.flatMap(enemy => {
-                        const angle = Math.atan2(enemy.position.y - fighterPos.y, enemy.position.x - fighterPos.x);
-                        let direction = 'east';
-                        if (angle >= Math.PI / 4 && angle < 3 * Math.PI / 4)
-                            direction = 'north';
-                        else if (angle >= 3 * Math.PI / 4 || angle < -3 * Math.PI / 4)
-                            direction = 'west';
-                        else if (angle < -Math.PI / 4)
-                            direction = 'south';
+                    const angle = Math.atan2(enemy.position.y - fighterPos.y, enemy.position.x - fighterPos.x);
+                    let direction = 'east';
+                    if (angle >= Math.PI / 4 && angle < 3 * Math.PI / 4) {
+                        direction = 'north';
+                    }
+                    else if (angle >= 3 * Math.PI / 4 || angle < -3 * Math.PI / 4) {
+                        direction = 'west';
+                    }
+                    else if (angle < -Math.PI / 4) {
+                        direction = 'south';
+                    }
 
-                        const directionVector = DIRECTIONS.find(candidate => candidate.direction === direction);
-                        if (!canMoveTo(arenaManager, fighterPos, directionVector.x, directionVector.y))
-                            return [];
-                        return [createMoveCommand(this.id, fighterId, direction, instruction.reach, enemy.id)];
-                    });
+                    const directionVector = DIRECTIONS.find(candidate => candidate.direction === direction);
+                    if (!canMoveTo(arenaManager, fighterPos, directionVector.x, directionVector.y)) {
+                        return [];
+                    }
+                    return [createMoveCommand(this.id, fighterId, direction, instruction.reach, enemy.id)];
+                });
             }
         }
         else {
@@ -90,4 +98,4 @@ module.exports = {
         return commands;
     },
 
-}
+};

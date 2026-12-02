@@ -1,4 +1,3 @@
-
 const barrack = require('../fighters/barracks.js');
 const arena = require('./arenaManager.js');
 const eventTexts = require('./eventTexts.js');
@@ -150,7 +149,7 @@ module.exports = {
         }
         catch (error) {
             const currentTime = new Date();
-            console.error('[' + currentTime.toLocaleString('fr-FR') + ']: Error on event GetEventText:', error, '\nevent was:', event);
+            console.error(`[${ currentTime.toLocaleString('fr-FR') }]: Error on event GetEventText:`, error, '\nevent was:', event);
             return '';
         }
     },

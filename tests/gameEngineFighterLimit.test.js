@@ -39,12 +39,18 @@ test('combat run options can raise the per-user fighter limit for a test roster'
 
     mockModule(modulePaths[0], { getSettings: () => ({ maxFightersPerUser: 1 }) });
     mockModule(modulePaths[1], {
-        LoadAllFighters() {},
+        LoadAllFighters() {
+            /* empty */
+        },
         GetFighterHolder: () => fighterHolder,
-        SaveFighters() {},
+        SaveFighters() {
+            /* empty */
+        },
     });
     mockModule(modulePaths[2], {
-        LoadArena() {},
+        LoadArena() {
+            /* empty */
+        },
         GetArena: () => arena,
         GetState: () => arena.state,
         SetState(state) {
@@ -68,10 +74,23 @@ test('combat run options can raise the per-user fighter limit for a test roster'
             return positions[fighterId];
         },
         GetMapVisualisation: () => 'map',
-        SaveArena() {},
+        SaveArena() {
+            /* empty */
+        },
     });
-    mockModule(modulePaths[3], { LoadModifiers() {} });
-    mockModule(modulePaths[4], { sleep: async () => {}, ShuffleInPlace() {} });
+    mockModule(modulePaths[3], {
+        LoadModifiers() {
+            /* empty */
+        },
+    });
+    mockModule(modulePaths[4], {
+        sleep: async () => {
+            /* empty */
+        },
+        ShuffleInPlace() {
+            /* empty */
+        },
+    });
 
     const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     const originalGameEngine = require.cache[gameEnginePath];
@@ -84,7 +103,9 @@ test('combat run options can raise the per-user fighter limit for a test roster'
             arena.state = 'finished';
         };
         const output = {
-            async log() {},
+            async log() {
+                /* empty */
+            },
             async sendError(error) {
                 throw new Error(error);
             },
@@ -102,22 +123,25 @@ test('combat run options can raise the per-user fighter limit for a test roster'
         assert.deepEqual(arena.runOptions.fighterIds, ['1', '2', '3', '4', '5', '6', '7', '8']);
         await assert.rejects(
             gameEngine.RunCombat(output, undefined, { maxFightersPerUser: 0 }),
-            /maxFightersPerUser must be a positive integer/
+            /maxFightersPerUser must be a positive integer/,
         );
         await assert.rejects(
             gameEngine.RunCombat(output, undefined, { fighterIds: ['1', '1'] }),
-            /fighterIds must not contain duplicates/
+            /fighterIds must not contain duplicates/,
         );
     }
     finally {
         delete require.cache[gameEnginePath];
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

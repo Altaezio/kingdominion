@@ -17,7 +17,7 @@ async function executeModifierInfo({ modifierId, modifier }) {
         }],
     ]);
     const originalModules = new Map(
-        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]])
+        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]]),
     );
     for (const [modulePath, exports] of moduleMocks) {
         require.cache[modulePath] = {
@@ -34,17 +34,23 @@ async function executeModifierInfo({ modifierId, modifier }) {
         await modifierInfoCommand.execute({
             locale: 'en-US',
             options: { getString: () => modifierId },
-            async deferReply(payload) { deferredPayload = payload; },
-            async editReply(payload) { replyPayload = payload; },
+            async deferReply(payload) {
+                deferredPayload = payload;
+            },
+            async editReply(payload) {
+                replyPayload = payload;
+            },
         });
         return { deferredPayload, replyPayload };
     }
     finally {
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 }
@@ -61,7 +67,7 @@ test('modifier-info privately reports an unknown modifier', async () => {
     const result = await executeModifierInfo({ modifierId: 'missing', modifier: undefined });
 
     assert.equal(result.deferredPayload.flags, MessageFlags.Ephemeral);
-    assert.equal(result.replyPayload.content, "No modifier found with ID 'missing'.");
+    assert.equal(result.replyPayload.content, 'No modifier found with ID \'missing\'.');
 });
 
 test('modifier-info displays localized detail, tags, and default data', async () => {

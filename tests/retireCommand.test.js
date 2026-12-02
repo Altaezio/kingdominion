@@ -20,7 +20,7 @@ async function executeRetire({ fighters }) {
         }],
     ]);
     const originalModules = new Map(
-        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]])
+        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]]),
     );
     for (const [modulePath, exports] of moduleMocks) {
         require.cache[modulePath] = {
@@ -37,16 +37,20 @@ async function executeRetire({ fighters }) {
             locale: 'en-US',
             user: { id: 'discord-user' },
             options: { getString: () => '  Alice  ' },
-            async reply(payload) { replies.push(payload); },
+            async reply(payload) {
+                replies.push(payload);
+            },
         });
         return { replies, retiredFighterIds };
     }
     finally {
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 }

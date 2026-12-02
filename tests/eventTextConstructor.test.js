@@ -37,11 +37,11 @@ test('event text formats turn and movement events in short and detailed modes', 
     withEventDependencies(() => {
         assert.equal(
             eventTextConstructor.GetEventText({ id: 'beginningOfCombat' }, 'en'),
-            'The combat begins'
+            'The combat begins',
         );
         assert.equal(
             eventTextConstructor.GetEventText({ id: 'beginningOfYourTurn', executor: 1 }, 'en'),
-            'It is 🐉 Alice’s turn'
+            'It is 🐉 Alice’s turn',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -51,7 +51,7 @@ test('event text formats turn and movement events in short and detailed modes', 
                 direction: 'north',
                 destination: 2,
             }, 'en', 'short'),
-            '🐉 Alice moves 2 toward north'
+            '🐉 Alice moves 2 toward north',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -61,7 +61,7 @@ test('event text formats turn and movement events in short and detailed modes', 
                 direction: 'north',
                 destination: 2,
             }, 'en', 'detailed'),
-            '🐉 Alice moves 2 toward north to reach 🦊 Bob'
+            '🐉 Alice moves 2 toward north to reach 🦊 Bob',
         );
     });
 });
@@ -77,15 +77,15 @@ test('event text formats successful, missed, and received damage events', () => 
         };
         assert.equal(
             eventTextConstructor.GetEventText(attack, 'en'),
-            '🐉 Alice attacks 🦊 Bob, 🐻 Carol for 5 damage'
+            '🐉 Alice attacks 🦊 Bob, 🐻 Carol for 5 damage',
         );
         assert.equal(
             eventTextConstructor.GetEventText(attack, 'en', 'detailed'),
-            '🐉 Alice attacks 🦊 Bob, 🐻 Carol for 5 damage via en:simpleAttack'
+            '🐉 Alice attacks 🦊 Bob, 🐻 Carol for 5 damage via en:simpleAttack',
         );
         assert.equal(
             eventTextConstructor.GetEventText({ ...attack, isMissed: true }, 'en', 'detailed'),
-            '🐉 Alice misses 🦊 Bob, 🐻 Carol'
+            '🐉 Alice misses 🦊 Bob, 🐻 Carol',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -95,7 +95,7 @@ test('event text formats successful, missed, and received damage events', () => 
                 amount: 3,
                 reason: 'burning',
             }, 'fr', 'detailed'),
-            '🦊 Bob se prend 3 dégâts par 🐉 Alice (burning)'
+            '🦊 Bob se prend 3 dégâts par 🐉 Alice (burning)',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -104,7 +104,7 @@ test('event text formats successful, missed, and received damage events', () => 
                 author: 1,
                 amount: 3,
             }, 'en'),
-            '🦊 Bob takes 3 damage from 🐉 Alice'
+            '🦊 Bob takes 3 damage from 🐉 Alice',
         );
     });
 });
@@ -117,7 +117,7 @@ test('event text formats deaths and health details with fallbacks', () => {
                 targets: [2],
                 reason: 'notEnoughHealth',
             }, 'en', 'detailed'),
-            '🦊 Bob is dead from lack of health'
+            '🦊 Bob is dead from lack of health',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -125,7 +125,7 @@ test('event text formats deaths and health details with fallbacks', () => {
                 targets: [2],
                 reason: 'other',
             }, 'en', 'detailed'),
-            '🦊 Bob is dead'
+            '🦊 Bob is dead',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -134,7 +134,7 @@ test('event text formats deaths and health details with fallbacks', () => {
                 amount: 2,
                 modifierId: 'health',
             }, 'en', 'detailed'),
-            '🦊 Bob loses 2 HP (en:health) and now has 4'
+            '🦊 Bob loses 2 HP (en:health) and now has 4',
         );
         assert.equal(
             eventTextConstructor.GetEventText({
@@ -143,7 +143,7 @@ test('event text formats deaths and health details with fallbacks', () => {
                 amount: 1,
                 modifierId: 'health',
             }, 'en', 'detailed'),
-            '🐻 Carol loses 1 HP (en:health) and now has inconnu'
+            '🐻 Carol loses 1 HP (en:health) and now has inconnu',
         );
     });
 });
@@ -151,7 +151,7 @@ test('event text formats deaths and health details with fallbacks', () => {
 test('event text handles unknown events and logs formatter failures', () => {
     assert.equal(
         eventTextConstructor.GetEventText({ id: 'customEvent' }, 'en', 'detailed'),
-        'Unknown event: customEvent'
+        'Unknown event: customEvent',
     );
 
     const originalConsoleError = console.error;

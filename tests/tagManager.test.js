@@ -19,7 +19,7 @@ test('tag validation accepts known tags and rejects unknown modifier tags', () =
     assert.doesNotThrow(() => tagManager.ValidateModifier({}));
     assert.throws(
         () => tagManager.ValidateModifier({ tags: ['unregistered'] }),
-        /Unknown tag unregistered/
+        /Unknown tag unregistered/,
     );
 });
 
@@ -30,7 +30,7 @@ test('tag validation detects a cycle in the tag hierarchy', () => {
     try {
         assert.throws(
             () => tagManager.ValidateModifier({ tags: ['flame'] }),
-            /Tag hierarchy contains a cycle involving/
+            /Tag hierarchy contains a cycle involving/,
         );
     }
     finally {

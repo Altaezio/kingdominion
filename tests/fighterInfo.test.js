@@ -28,7 +28,7 @@ async function executeFighterInfo({
         }],
     ]);
     const originalModules = new Map(
-        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]])
+        [...moduleMocks.keys()].map(modulePath => [modulePath, require.cache[modulePath]]),
     );
     for (const [modulePath, exports] of moduleMocks) {
         require.cache[modulePath] = {
@@ -63,10 +63,12 @@ async function executeFighterInfo({
     finally {
         console.error = originalConsoleError;
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 }
@@ -84,7 +86,7 @@ test('fighter-info requires an autocomplete fighter name and supports the in-com
         [
             { name: 'name', required: true, autocomplete: true, type: 3 },
             { name: 'in-combat', required: false, autocomplete: false, type: 5 },
-        ]
+        ],
     );
     assert.equal(command.options[0].min_length, 3);
 });

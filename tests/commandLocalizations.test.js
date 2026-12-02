@@ -15,7 +15,7 @@ test('localized text selects French and English and interpolates supplied values
 test('Text reports missing localization keys explicitly', () => {
     assert.throws(
         () => Text({ locale: 'en-US' }, 'fighter-list', 'missing'),
-        /Missing localization: fighter-list\.missing/
+        /Missing localization: fighter-list\.missing/,
     );
 });
 

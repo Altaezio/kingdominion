@@ -12,7 +12,7 @@ test('all event text templates have matching French and English variants', () =>
         assert.deepEqual(
             Object.keys(translations.en).sort(),
             Object.keys(translations.fr).sort(),
-            `${eventName} template variants`
+            `${eventName} template variants`,
         );
 
         for (const templateName of Object.keys(translations.en)) {
@@ -25,7 +25,7 @@ test('all event text templates have matching French and English variants', () =>
             assert.deepEqual(
                 placeholders(english),
                 placeholders(french),
-                `${eventName}.${templateName} interpolation keys`
+                `${eventName}.${templateName} interpolation keys`,
             );
         }
     }

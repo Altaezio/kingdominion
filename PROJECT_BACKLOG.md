@@ -16,6 +16,7 @@
 - add possibility for modifiers to be disableable temporary during a fight (from another modifier) AND for all fights (from player input) (how ? when ? why ?)
 - message animation ? (modifying repeatidly the same message ?)
 - Have non optimal actions still returned with very low weight (for more randomness and unpredictability ?)
+- use Object.hasOwn instead of hasOwnProperty
 
 ## Ideas
 - map

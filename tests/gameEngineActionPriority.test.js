@@ -26,8 +26,12 @@ test('available action commands take priority over movement instructions', async
     const actionModifier = {
         id: 'action',
         type: 'action',
-        GatherWantedInfo() {},
-        GatherInfo() {},
+        GatherWantedInfo() {
+            /* empty */
+        },
+        GatherInfo() {
+            /* empty */
+        },
         GetCommand() {
             return actionAvailable
                 ? { type: 'actionCommand', weight: 1, resultingEvent: { id: 'actionResult' } }
@@ -39,9 +43,15 @@ test('available action commands take priority over movement instructions', async
     const moveModifier = {
         id: 'move',
         type: 'move',
-        GatherWantedInfo() {},
-        GatherInfo() {},
-        ProcessEvent() {},
+        GatherWantedInfo() {
+            /* empty */
+        },
+        GatherInfo() {
+            /* empty */
+        },
+        ProcessEvent() {
+            /* empty */
+        },
         GetCommand() {
             moveCommandCalls++;
             return movementAvailable
@@ -75,7 +85,14 @@ test('available action commands take priority over movement instructions', async
             return id === 'action' ? actionModifier : moveModifier;
         },
     });
-    mockModule(modulePaths[4], { sleep: async () => {}, ShuffleInPlace() {} });
+    mockModule(modulePaths[4], {
+        sleep: async () => {
+            /* empty */
+        },
+        ShuffleInPlace() {
+            /* empty */
+        },
+    });
 
     const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     const originalGameEngine = require.cache[gameEnginePath];
@@ -85,10 +102,11 @@ test('available action commands take priority over movement instructions', async
         const gameEngine = require('../source/combat/gameEngine.js');
         gameEngine.ResolveEventStack = async eventStack => {
             const resultingEvent = eventStack.find(event =>
-                event.id === 'actionResult' || event.id === 'moveResult'
+                event.id === 'actionResult' || event.id === 'moveResult',
             );
-            if (resultingEvent)
+            if (resultingEvent) {
                 resolvedAction = resultingEvent.id;
+            }
             eventStack.length = 0;
         };
         const output = {
@@ -136,13 +154,16 @@ test('available action commands take priority over movement instructions', async
     }
     finally {
         delete require.cache[gameEnginePath];
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

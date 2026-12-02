@@ -1,6 +1,6 @@
 const DAMAGE = 3;
 const REACH = 1;
-const CHANCE_TO_CONNECT = 0.85;
+const _CHANCE_TO_CONNECT = 0.85;
 
 module.exports = {
     id: 'spinAttack',
@@ -8,23 +8,24 @@ module.exports = {
     tags: ['physical'],
 
     GatherWantedInfo(info) {
-        if (!info.hasOwnProperty('visibleEnemies'))
+        if (!Object.prototype.hasOwnProperty.call(info, 'visibleEnemies')) {
             info.visibleEnemies = [];
+        }
     },
 
-    GatherInfo(barrack, fighterId, arenaManager, info) {
-        if (info.hasOwnProperty('damage')) {
+    GatherInfo(_barrack, _fighterId, _arenaManager, info) {
+        if (Object.prototype.hasOwnProperty.call(info, 'damage')) {
             info.damage = DAMAGE;
         }
-        if (info.hasOwnProperty('reachMin')) {
+        if (Object.prototype.hasOwnProperty.call(info, 'reachMin')) {
             info.reachMin = REACH;
         }
-        if (info.hasOwnProperty('reachMax')) {
+        if (Object.prototype.hasOwnProperty.call(info, 'reachMax')) {
             info.reachMax = REACH;
         }
     },
 
-    ProcessEvent(barrack, fighterId, arenaManager, event) {
+    ProcessEvent(barrack, fighterId, _arenaManager, event) {
         if (event.id === 'sendDamage' &&
             event.executor === fighterId &&
             event.modifierId === this.id &&
@@ -43,7 +44,7 @@ module.exports = {
                         amount: event.amount,
                         reachMin: event.reachMin,
                         reachMax: event.reachMax,
-                        isMissed: event.isMissed
+                        isMissed: event.isMissed,
                     };
                     event.consequences.push(receiveDamage);
                 });
@@ -51,14 +52,14 @@ module.exports = {
         }
     },
 
-    GetCommand(barrack, fighterId, arenaManager, info) {
+    GetCommand(_barrack, fighterId, arenaManager, info) {
         const fighterPosition = arenaManager.GetObjectPosition(fighterId);
         const visibleEnemies = info.visibleEnemies ?? [];
         const targets = visibleEnemies.filter(enemy =>
             Math.max(
                 Math.abs(enemy.position.x - fighterPosition.x),
                 Math.abs(enemy.position.y - fighterPosition.y),
-            ) <= REACH
+            ) <= REACH,
         );
         if (targets.length > 0) {
             const resultingEvent = {
@@ -70,13 +71,12 @@ module.exports = {
                 amount: DAMAGE,
                 reachMin: REACH,
                 reachMax: REACH,
-                isMissed: false
+                isMissed: false,
             };
             const command = { type: 'actionCommand', modifierId: this.id, weight: 100, resultingEvent: resultingEvent };
             return command;
         }
         else {
-            const target = this.GetClosestVisibleEnemy(fighterPosition, visibleEnemies);
             const instruction = {
                 id: 'moveTowardsClosest',
                 type: 'instruction',
@@ -84,7 +84,7 @@ module.exports = {
                 weight: 100,
                 visibleEnemies: info.visibleEnemies ?? [],
                 reachMin: REACH,
-                reachMax: REACH
+                reachMax: REACH,
             };
             return instruction;
         }
@@ -97,5 +97,5 @@ module.exports = {
                 const secondDistance = Math.abs(second.position.x - fighterPosition.x) + Math.abs(second.position.y - fighterPosition.y);
                 return firstDistance - secondDistance;
             })[0];
-    }
-}
+    },
+};

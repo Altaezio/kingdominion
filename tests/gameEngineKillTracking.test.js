@@ -45,12 +45,15 @@ test('combat records each death once and credits only persistent non-self kills'
     mockModule(modulePaths[2], {
         GetArena: () => arena,
         RecordDeath(fighterId, killerId, turn) {
-            if (arena.summaryLog.some(entry => String(entry.fighterId) === String(fighterId)))
+            if (arena.summaryLog.some(entry => String(entry.fighterId) === String(fighterId))) {
                 return false;
+            }
             arena.summaryLog.push({ fighterId, killerId, turn });
             return true;
         },
-        RecordEvent() {},
+        RecordEvent() {
+            /* empty */
+        },
     });
     mockModule(modulePaths[3], {});
     mockModule(modulePaths[4], { GetEventText: () => '' });
@@ -74,7 +77,11 @@ test('combat records each death once and credits only persistent non-self kills'
                 targets: [target],
                 author,
                 consequences: [],
-            }], ['1', '2', '3', '4'], 0, { async log() {} });
+            }], ['1', '2', '3', '4'], 0, {
+                async log() {
+                    /* empty */
+                },
+            });
         };
 
         await resolveDeath(2, 1);
@@ -94,13 +101,16 @@ test('combat records each death once and credits only persistent non-self kills'
     }
     finally {
         delete require.cache[gameEnginePath];
-        if (originalGameEngine)
+        if (originalGameEngine) {
             require.cache[gameEnginePath] = originalGameEngine;
+        }
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

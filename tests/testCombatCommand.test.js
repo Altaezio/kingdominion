@@ -25,7 +25,9 @@ test('/test-combat starts a zero-delay debug fight without persisting fighter st
     let reply;
     const created = [];
     guildData.getSettings = () => ({ testChannelId: channel.id });
-    barracks.LoadAllFighters = () => {};
+    barracks.LoadAllFighters = () => {
+        /* empty */
+    };
     barracks.CreateFighter = (name, icon, teamId, options) => {
         const fighter = { id: created.length + 1, name, icon, userLocalId: teamId, ...options };
         created.push(fighter);
@@ -44,7 +46,9 @@ test('/test-combat starts a zero-delay debug fight without persisting fighter st
             getInteger: () => null,
             getBoolean: () => null,
         },
-        async reply(payload) { reply = payload; },
+        async reply(payload) {
+            reply = payload;
+        },
     });
 
     assert.deepEqual(reply, {
@@ -84,11 +88,11 @@ test('/test-combat validates random counts and team divisibility', () => {
 
     assert.throws(
         () => testCombatCommand.resolveConfiguration({ options: options({ random: true, maximum: 5, 'fighter-count': 5 }) }),
-        /maximum greater than the minimum/
+        /maximum greater than the minimum/,
     );
     assert.throws(
         () => testCombatCommand.resolveConfiguration({ options: options({ teams: true, 'team-count': 3, 'fighter-count': 5 }) }),
-        /not divisible/
+        /not divisible/,
     );
 
     const resolved = testCombatCommand.resolveConfiguration({

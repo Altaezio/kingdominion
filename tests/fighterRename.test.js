@@ -43,8 +43,12 @@ test('rename is owner-only, announces publicly, and preserves identity history f
             user: { id: 'rename-user', username: 'Rename user' },
             locale: 'en-US',
             options: {
-                getString(name) { return optionValues[name]; },
-                getFocused() { return focusedOption; },
+                getString(name) {
+                    return optionValues[name];
+                },
+                getFocused() {
+                    return focusedOption;
+                },
             },
             async reply(payload) {
                 replies.push(payload);
@@ -74,7 +78,7 @@ test('rename is owner-only, announces publicly, and preserves identity history f
         assert.equal(fighterHolder.allFighters['0'].icon, '🦁');
         assert.deepEqual(
             fighterHolder.allFighters['0'].identityHistory.map(({ name, icon }) => ({ name, icon })),
-            [{ name: 'Old name', icon: '🐉' }]
+            [{ name: 'Old name', icon: '🐉' }],
         );
 
         optionValues = { name: 'Old name', 'new-name': 'Changed', 'new-icon': '🦁' };
@@ -94,7 +98,7 @@ test('rename is owner-only, announces publicly, and preserves identity history f
                 { name: 'Old name', icon: '🐉' },
                 { name: 'Old name', icon: '🦁' },
                 { name: 'Changed', icon: '🦁' },
-            ]
+            ],
         );
 
         optionValues = { name: 'New name', 'new-name': 'Taken', 'new-icon': '🦁' };
@@ -114,7 +118,7 @@ test('rename is owner-only, announces publicly, and preserves identity history f
         optionValues = { name: 'New name', 'new-name': 'New name', 'new-icon': '🦁' };
         const originalSaveFighters = barracks.SaveFighters;
         let saveCount = 0;
-        barracks.SaveFighters = function (...args) {
+        barracks.SaveFighters = function(...args) {
             saveCount++;
             return originalSaveFighters.apply(this, args);
         };

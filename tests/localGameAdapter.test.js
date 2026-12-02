@@ -53,11 +53,11 @@ test('local adapter runs a real fight and persists the arena and fighter results
         const result = await localGameAdapter.RunCombat(guildId, seed);
         const savedArena = JSON.parse(fs.readFileSync(
             path.join(guildDirectory, 'currentArena.json'),
-            'utf8'
+            'utf8',
         ));
         const savedFighters = JSON.parse(fs.readFileSync(
             path.join(guildDirectory, 'fighters.json'),
-            'utf8'
+            'utf8',
         )).allFighters;
 
         assert.equal(result.state, 'finished');
@@ -102,7 +102,7 @@ test('local adapter resumes only an existing paused battle and keeps its progres
             assert.equal(arenaManager.GetArena().paused, false);
             assert.equal(JSON.parse(fs.readFileSync(
                 path.join(guildDirectory, 'currentArena.json'),
-                'utf8'
+                'utf8',
             )).paused, false);
             arenaManager.GetArena().turn.number = 5;
         };
@@ -117,7 +117,7 @@ test('local adapter resumes only an existing paused battle and keeps its progres
         assert.equal(result.turnNumber, 5);
         assert.throws(
             () => localGameAdapter.RunCombat(guildId, 'new-seed', { resumePaused: true }),
-            /seed cannot be supplied when resuming/
+            /seed cannot be supplied when resuming/,
         );
     }
     finally {

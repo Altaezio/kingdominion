@@ -17,7 +17,8 @@ module.exports = {
             const file = require.resolve(`../../${filePath}`);
             delete require.cache[file];
             return interaction.reply({ content: Text(interaction, 'reload-file', 'removed', { path: filePath }), flags: MessageFlags.Ephemeral });
-        } catch {
+        }
+        catch {
             return interaction.reply({ content: Text(interaction, 'reload-file', 'notFound', { path: filePath }), flags: MessageFlags.Ephemeral });
         }
     },

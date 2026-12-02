@@ -3,12 +3,14 @@ module.exports = {
     type: 'passive',
     tags: ['vision'],
 
-    GatherWantedInfo(info) {
+    GatherWantedInfo(_info) {
+        /* empty */
     },
 
     GatherInfo(barrack, fighterId, arenaManager, info) {
-        if (!info.hasOwnProperty('visibleEnemies'))
+        if (!Object.prototype.hasOwnProperty.call(info, 'visibleEnemies')) {
             return;
+        }
 
         const arena = arenaManager.GetArena();
         const fighter = barrack.GetFighterById(fighterId);
@@ -18,8 +20,9 @@ module.exports = {
                 const enemy = barrack.GetFighterById(objectId);
                 if (enemy.currentTeamId === fighter.currentTeamId ||
                     arena.fighterData[enemy.id]?.isOutOfCombat
-                )
+                ) {
                     return;
+                }
 
                 info.visibleEnemies.push({
                     id: enemy.id,
@@ -29,6 +32,7 @@ module.exports = {
         });
     },
 
-    ProcessEvent(barrack, fighterId, arenaManager, event) {
+    ProcessEvent(_barrack, _fighterId, _arenaManager, _event) {
+        /* empty */
     },
 };

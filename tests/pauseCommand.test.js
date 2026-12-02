@@ -33,8 +33,12 @@ test('/pause toggles by default and resumes combat using the configured channel'
         options: { getBoolean: () => toggle },
         client: { channels: { cache: new Map([[channel.id, channel]]) } },
         channelId: 'command-channel',
-        async deferReply() {},
-        async editReply(payload) { replies.push(payload); },
+        async deferReply() {
+            /* empty */
+        },
+        async editReply(payload) {
+            replies.push(payload);
+        },
     });
 
     await pauseCommand.execute(interaction(null));

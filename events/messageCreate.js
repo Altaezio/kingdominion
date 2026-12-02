@@ -1,10 +1,11 @@
-const { Events, MessageFlags } = require('discord.js');
+const { Events } = require('discord.js');
 const { clientId } = require('../config.json');
 
 module.exports = {
     name: Events.MessageCreate,
     execute(message) {
-        if (message.author.id == clientId)
+        if (message.author.id == clientId) {
             return;
+        }
     },
-}
+};

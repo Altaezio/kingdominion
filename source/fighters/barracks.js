@@ -18,7 +18,7 @@ module.exports = {
             userLocalId: userLocalId,
             baseModifierIds: modifierPool.GetNewFighterModifierIds(
                 Object.keys(require('../modifiers/modifierManager.js').GetModifiers()),
-                { mode: modifierMode, choices: modifierChoices }
+                { mode: modifierMode, choices: modifierChoices },
             ),
             baseModifierData: {},
             currentTeamId: 0,
@@ -29,19 +29,20 @@ module.exports = {
         fighterHolder.allFighters[newFighter.id] = newFighter;
         fighterHolder.nextId++;
 
-        const modifierManager = require(`../modifiers/modifierManager.js`);
+        const modifierManager = require('../modifiers/modifierManager.js');
         const modifiers = modifierManager.GetModifiers();
         newFighter.baseModifierIds.forEach(modId => {
             const mod = modifiers[modId];
-            if (mod.hasOwnProperty('defaultData'))
+            if (Object.prototype.hasOwnProperty.call(mod, 'defaultData')) {
                 newFighter.baseModifierData[modId] = structuredClone(mod.defaultData);
+            }
         });
 
         const data = JSON.stringify(fighterHolder, null, 4);
         fs.writeFileSync(guildData.getFilePath('fighters.json'), data);
         {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: New fighter created, name: ${name}, userLocalId: ${userLocalId}`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: New fighter created, name: ${name}, userLocalId: ${userLocalId}`);
         }
         return newFighter;
     },
@@ -50,7 +51,7 @@ module.exports = {
         const fighterHolder = this.GetFighterHolder();
         const fightersIds = Object.keys(fighterHolder.allFighters);
         const fighterId = fightersIds.find(id =>
-            id !== String(exceptFighterId) && fighterHolder.allFighters[id].name === name
+            id !== String(exceptFighterId) && fighterHolder.allFighters[id].name === name,
         );
         return fighterId !== undefined;
     },
@@ -74,8 +75,9 @@ module.exports = {
 
     RetireFighter(fighterId) {
         const fighter = this.GetFighterById(fighterId);
-        if (!fighter || fighter.isRetired)
+        if (!fighter || fighter.isRetired) {
             return false;
+        }
 
         fighter.isRetired = true;
         fighter.retiredAt = new Date().toISOString();
@@ -85,10 +87,12 @@ module.exports = {
 
     RenameFighter(fighterId, name, icon) {
         const fighter = this.GetFighterById(fighterId);
-        if (!fighter || fighter.isRetired || this.NameIsTaken(name, fighterId))
+        if (!fighter || fighter.isRetired || this.NameIsTaken(name, fighterId)) {
             return false;
-        if (fighter.name === name && fighter.icon === icon)
+        }
+        if (fighter.name === name && fighter.icon === icon) {
             return false;
+        }
 
         fighter.identityHistory ??= [];
         fighter.identityHistory.push({
@@ -107,7 +111,7 @@ module.exports = {
         loadedFighterHolders.set(guildData.getDataContextKey(), fighterHolder);
         {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: ${Object.keys(fighterHolder.allFighters).length} fighters loaded for guild ${guildData.getGuildId()}`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: ${Object.keys(fighterHolder.allFighters).length} fighters loaded for guild ${guildData.getGuildId()}`);
         }
     },
 
@@ -117,23 +121,26 @@ module.exports = {
         fs.writeFileSync(guildData.getFilePath('fighters.json'), data);
         {
             const currentTime = new Date();
-            console.log('[' + currentTime.toLocaleString('fr-FR') + `]: Fighters saved`);
+            console.log(`[${ currentTime.toLocaleString('fr-FR') }]: Fighters saved`);
         }
     },
 
     AddModifierToFighter(fighterId, modifierId) {
         const fighter = this.GetFighterById(fighterId);
-        if (fighter.baseModifierIds.includes(modifierId))
+        if (fighter.baseModifierIds.includes(modifierId)) {
             return false;
+        }
 
         const modifierManager = require('../modifiers/modifierManager.js');
         const modifier = modifierManager.GetModifier(modifierId);
-        if (!modifier)
+        if (!modifier) {
             return false;
+        }
 
         fighter.baseModifierIds.push(modifierId);
-        if (modifier.defaultData)
+        if (modifier.defaultData) {
             fighter.baseModifierData[modifierId] = structuredClone(modifier.defaultData);
+        }
         return true;
     },
 
@@ -141,21 +148,25 @@ module.exports = {
         const fighterHolder = this.GetFighterHolder();
         participantIds.forEach(fighterId => {
             const fighter = fighterHolder.allFighters[fighterId];
-            if (!fighter)
+            if (!fighter) {
                 return;
+            }
 
-            if (fighter.currentTeamId === winningTeamId)
+            if (fighter.currentTeamId === winningTeamId) {
                 fighter.wins++;
-            else
+            }
+            else {
                 fighter.losses++;
+            }
         });
         this.SaveFighters();
     },
 
     RecordKill(fighterId) {
         const fighter = this.GetFighterHolder().allFighters[fighterId];
-        if (!fighter)
+        if (!fighter) {
             throw new Error(`Cannot record a kill for unknown fighter ${fighterId}`);
+        }
 
         fighter.kills = (fighter.kills ?? 0) + 1;
         this.SaveFighters();
@@ -172,7 +183,7 @@ module.exports = {
 
     GetFighterById(id) {
         const fighterHolder = this.GetFighterHolder();
-        console.assert(fighterHolder.allFighters.hasOwnProperty(id), `Fighter with id ${id} not loaded`);
+        console.assert(Object.prototype.hasOwnProperty.call(fighterHolder.allFighters, id), `Fighter with id ${id} not loaded`);
         return fighterHolder.allFighters[id];
     },
 
@@ -180,7 +191,7 @@ module.exports = {
         const fighterHolder = this.GetFighterHolder();
         const fightersIds = Object.keys(fighterHolder.allFighters);
         const fighterId = fightersIds.find(id => fighterHolder.allFighters[id].name === name);
-        const fighter = fighterHolder.allFighters[fighterId]
+        const fighter = fighterHolder.allFighters[fighterId];
         console.assert(fighter !== undefined, `Fighter ${name} not loaded`);
         return fighter;
     },
@@ -193,5 +204,5 @@ module.exports = {
         if (fighter !== undefined) {
             return `${fighter.icon} ${fighter.name}`;
         }
-    }
-}
+    },
+};

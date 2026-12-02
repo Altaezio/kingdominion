@@ -7,12 +7,14 @@ const kingdominionRole = require('../../source/discord/kingdominionRole.js');
 
 async function addKingdominionRole(interaction) {
     const role = kingdominionRole.GetKingdominionRole(interaction.guild);
-    if (!role)
+    if (!role) {
         throw new Error('Required role "Kingdominion" was not found in this server');
+    }
 
     const member = await interaction.guild.members.fetch(interaction.user.id);
-    if (!member.roles.cache.has(role.id))
+    if (!member.roles.cache.has(role.id)) {
         await member.roles.add(role);
+    }
 }
 
 module.exports = {
@@ -25,19 +27,19 @@ module.exports = {
                 .setDescription('Le nom que tu veux donner à ton combattant')
                 .setMinLength(3)
                 .setMaxLength(10)
-                .setRequired(true)
+                .setRequired(true),
         )
         .addStringOption(option =>
             option.setName('icon')
                 .setDescription('Icon représentant ton combattant')
                 .setMinLength(1)
                 .setMaxLength(1999)
-                .setRequired(true)
+                .setRequired(true),
         ),
     async execute(interaction) {
         const { Text } = require('../../source/discord/commandLocalizations.js');
-        const userHandler = require(`../../source/fighters/userHandler.js`);
-        const barracks = require(`../../source/fighters/barracks.js`);
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const barracks = require('../../source/fighters/barracks.js');
         const modifierManager = require('../../source/modifiers/modifierManager.js');
         const modifierPool = require('../../source/modifiers/modifierPool.js');
         const guildData = require('../../source/persistence/guildData.js');
@@ -71,10 +73,11 @@ module.exports = {
             const catchUpSelection = await joinModifierChoices.ChooseMissedSurveyModifiers(
                 interaction,
                 surveyHistory,
-                modifierManager
+                modifierManager,
             );
-            if (!catchUpSelection)
+            if (!catchUpSelection) {
                 return;
+            }
             modifierMode = catchUpSelection.mode;
             modifierChoices = catchUpSelection.choices;
         }
@@ -97,8 +100,9 @@ module.exports = {
             modifierChoices,
         });
         const announcement = Text(interaction, 'join', 'created', { icon: newFighter.icon, name: newFighter.name });
-        if (!interaction.channel || typeof interaction.channel.send !== 'function')
+        if (!interaction.channel || typeof interaction.channel.send !== 'function') {
             throw new Error('Cannot announce the new fighter in this channel');
+        }
         await interaction.channel.send({ content: announcement });
         await interaction.editReply({
             content: Text(interaction, 'join', 'createdConfirmation'),

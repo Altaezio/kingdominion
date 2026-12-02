@@ -27,7 +27,7 @@ function createContext({ cooldownTurnsRemaining = 0, position = { x: 2, y: 2 } }
     const arenaManager = {
         GetArena: () => arena,
         GetObjectPosition: () => currentPosition,
-        MoveObjectXY: (fighterId, x, y) => {
+        MoveObjectXY: (_fighterId, x, y) => {
             currentPosition = { x, y };
             return true;
         },
@@ -54,10 +54,10 @@ test('dash creates two-cell commands toward or away from the closest enemy when 
     });
 
     assert.ok(towards.some(command =>
-        command.resultingEvent.amount === 2 && command.resultingEvent.direction === 'east'
+        command.resultingEvent.amount === 2 && command.resultingEvent.direction === 'east',
     ));
     assert.ok(away.some(command =>
-        command.resultingEvent.amount === 2 && command.resultingEvent.direction === 'west'
+        command.resultingEvent.amount === 2 && command.resultingEvent.direction === 'west',
     ));
 });
 
@@ -141,6 +141,6 @@ test('dash only starts its cooldown when movement succeeds and rejects unsupport
             direction: 'up',
             timing: 'during',
         }),
-        /Unsupported dash direction: up/
+        /Unsupported dash direction: up/,
     );
 });

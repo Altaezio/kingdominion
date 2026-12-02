@@ -53,8 +53,9 @@ test('dodge ignores unrelated, untargeted, late, and already-missed events', () 
         },
     };
 
-    for (const event of ignoredEvents)
+    for (const event of ignoredEvents) {
         dodge.ProcessEvent({}, 'fighter', arenaManager, event);
+    }
 
     assert.equal(randomCallCount, 0);
     assert.ok(ignoredEvents.every(event => event.consequences.length === 0));

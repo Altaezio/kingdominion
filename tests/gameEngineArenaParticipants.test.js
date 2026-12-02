@@ -34,21 +34,33 @@ test('combat only fetches fighters already recorded in the arena', async () => {
 
     mockModule(modulePaths[0], { getSettings: () => ({ maxFightersPerUser: 2 }) });
     mockModule(modulePaths[1], {
-        LoadAllFighters() {},
+        LoadAllFighters() {
+            /* empty */
+        },
         GetFighterHolder: () => fighterHolder,
-        SaveFighters() {},
+        SaveFighters() {
+            /* empty */
+        },
     });
     mockModule(modulePaths[2], {
-        LoadArena() {},
+        LoadArena() {
+            /* empty */
+        },
         GetArena: () => arena,
         GetState: () => arena.state,
         GetObjectPosition(fighterId) {
             assert.ok(Object.prototype.hasOwnProperty.call(arena.fighterData, fighterId));
             return { x: fighterId, y: 0 };
         },
-        SaveArena() {},
+        SaveArena() {
+            /* empty */
+        },
     });
-    mockModule(modulePaths[3], { LoadModifiers() {} });
+    mockModule(modulePaths[3], {
+        LoadModifiers() {
+            /* empty */
+        },
+    });
 
     const gameEnginePath = require.resolve('../source/combat/gameEngine.js');
     delete require.cache[gameEnginePath];
@@ -64,7 +76,9 @@ test('combat only fetches fighters already recorded in the arena', async () => {
         };
 
         await gameEngine.RunCombat({
-            async log() {},
+            async log() {
+                /* empty */
+            },
             async sendError(error) {
                 throw new Error(error);
             },
@@ -76,10 +90,12 @@ test('combat only fetches fighters already recorded in the arena', async () => {
     finally {
         delete require.cache[gameEnginePath];
         for (const [modulePath, originalModule] of originalModules) {
-            if (originalModule)
+            if (originalModule) {
                 require.cache[modulePath] = originalModule;
-            else
+            }
+            else {
                 delete require.cache[modulePath];
+            }
         }
     }
 });

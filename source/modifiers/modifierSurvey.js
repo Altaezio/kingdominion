@@ -11,8 +11,9 @@ const {
 
 function loadSurvey() {
     const surveyPath = guildData.getFilePath('modifierSurvey.json');
-    if (!fs.existsSync(surveyPath))
+    if (!fs.existsSync(surveyPath)) {
         return undefined;
+    }
     return JSON.parse(fs.readFileSync(surveyPath, 'utf8'));
 }
 
@@ -24,8 +25,9 @@ function saveSurvey(survey) {
 function getVoteCounts(survey) {
     const voteCounts = Object.fromEntries(survey.modifierIds.map(modifierId => [modifierId, 0]));
     Object.values(survey.votes).forEach(modifierId => {
-        if (voteCounts.hasOwnProperty(modifierId))
+        if (Object.hasOwn(voteCounts, modifierId)) {
             voteCounts[modifierId]++;
+        }
     });
     return voteCounts;
 }
@@ -50,8 +52,9 @@ module.exports = {
 
     async StartSurvey(channel, modifierManager) {
         const existingSurvey = loadSurvey();
-        if (existingSurvey?.status === 'open')
+        if (existingSurvey?.status === 'open') {
             return undefined;
+        }
 
         const modifierIds = modifierManager.SelectModifiersForSurvey(5).map(modifier => modifier.id);
         const survey = this.CreateSurvey(modifierIds);
@@ -62,8 +65,9 @@ module.exports = {
 
     SetMessageLocation(surveyId, channelId, messageId) {
         const survey = loadSurvey();
-        if (!survey || survey.id !== surveyId)
+        if (!survey || survey.id !== surveyId) {
             throw new Error('Survey not found');
+        }
         survey.channelId = channelId;
         survey.messageId = messageId;
         saveSurvey(survey);
@@ -103,10 +107,12 @@ module.exports = {
 
     RegisterVote(surveyId, fighterId, modifierId) {
         const survey = loadSurvey();
-        if (!survey || survey.id !== surveyId || survey.status !== 'open')
+        if (!survey || survey.id !== surveyId || survey.status !== 'open') {
             return false;
-        if (!survey.modifierIds.includes(modifierId))
+        }
+        if (!survey.modifierIds.includes(modifierId)) {
             return false;
+        }
         survey.votes[String(fighterId)] = modifierId;
         saveSurvey(survey);
         return true;
@@ -118,8 +124,9 @@ module.exports = {
         fighterIds,
     } = {}) {
         const survey = loadSurvey();
-        if (!survey || survey.status !== 'open')
+        if (!survey || survey.status !== 'open') {
             return undefined;
+        }
 
         const fighterHolder = barracks.GetFighterHolder();
         let includedFighterIds;
@@ -130,8 +137,9 @@ module.exports = {
             }
             includedFighterIds = new Set(fighterIds);
             for (const fighterId of includedFighterIds) {
-                if (!Object.hasOwn(fighterHolder.allFighters, fighterId))
+                if (!Object.hasOwn(fighterHolder.allFighters, fighterId)) {
                     throw new Error(`Survey fighter ${fighterId} does not exist`);
+                }
             }
         }
         survey.autoAssignments ??= {};
@@ -139,17 +147,20 @@ module.exports = {
             if ((includedFighterIds && !includedFighterIds.has(String(fighter.id))) ||
                 fighter.isRetired ||
                 survey.votes[fighter.id] !== undefined ||
-                survey.autoAssignments[fighter.id] !== undefined)
+                survey.autoAssignments[fighter.id] !== undefined) {
                 return;
+            }
 
             const eligibleModifiers = survey.modifierIds.filter(modifierId =>
-                !fighter.baseModifierIds.includes(modifierId)
+                !fighter.baseModifierIds.includes(modifierId),
             );
-            if (eligibleModifiers.length === 0)
+            if (eligibleModifiers.length === 0) {
                 return;
+            }
             const selectedIndex = Math.floor(random() * eligibleModifiers.length);
-            if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= eligibleModifiers.length)
+            if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= eligibleModifiers.length) {
                 throw new RangeError('Random source must return a value in the range [0, 1)');
+            }
             survey.autoAssignments[String(fighter.id)] = eligibleModifiers[selectedIndex];
         });
         saveSurvey(survey);
@@ -164,20 +175,24 @@ module.exports = {
             if (!fighter ||
                 (includedFighterIds && !includedFighterIds.has(String(fighterId))) ||
                 fighter.isRetired ||
-                fighter.baseModifierIds.includes(modifierId))
+                fighter.baseModifierIds.includes(modifierId)) {
                 return;
+            }
 
             const modifier = modifierManager.GetModifier(modifierId);
-            if (!modifier)
+            if (!modifier) {
                 throw new Error(`Survey modifier ${modifierId} is not loaded`);
+            }
             fighter.baseModifierIds.push(modifierId);
-            if (modifier.defaultData)
+            if (modifier.defaultData) {
                 fighter.baseModifierData[modifierId] = structuredClone(modifier.defaultData);
+            }
             appliedModifiers.push({ fighterId, modifierId });
         });
         barracks.SaveFighters();
-        if (recordHistory)
+        if (recordHistory) {
             modifierPool.RecordCompletedSurvey(survey.id, survey.modifierIds);
+        }
         survey.status = 'closed';
         saveSurvey(survey);
         if (channel && survey.messageId) {

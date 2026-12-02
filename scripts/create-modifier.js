@@ -5,10 +5,12 @@ const modifierTypes = ['action', 'passive', 'move'];
 const localizationAnchor = '\n};\n\nfunction getLanguage(locale)';
 
 function createModifier({ id, type, root = path.resolve(__dirname, '..') }) {
-    if (typeof id !== 'string' || !/^[a-z][a-zA-Z0-9]*$/.test(id))
+    if (typeof id !== 'string' || !/^[a-z][a-zA-Z0-9]*$/.test(id)) {
         throw new Error('Modifier ID must start with a lowercase letter and contain only letters and digits');
-    if (!modifierTypes.includes(type))
+    }
+    if (!modifierTypes.includes(type)) {
         throw new Error(`Modifier type must be one of: ${modifierTypes.join(', ')}`);
+    }
 
     const templatePath = path.join(root, 'source', 'modifiers', 'templates', 'modifier.js.template');
     const localizationPath = path.join(root, 'source', 'modifiers', 'modifierLocalizations.js');
@@ -16,8 +18,9 @@ function createModifier({ id, type, root = path.resolve(__dirname, '..') }) {
     const testPath = path.join(root, 'tests', `${id}.test.js`);
 
     for (const filePath of [modifierPath, testPath]) {
-        if (fs.existsSync(filePath))
+        if (fs.existsSync(filePath)) {
             throw new Error(`File already exists: ${path.relative(root, filePath)}`);
+        }
     }
 
     let modifierTemplate = fs.readFileSync(templatePath, 'utf8')
@@ -25,10 +28,12 @@ function createModifier({ id, type, root = path.resolve(__dirname, '..') }) {
         .replaceAll('replaceWithUniqueModifierId', id)
         .replaceAll('replaceWithTypeModifier', type);
     const localizationSource = fs.readFileSync(localizationPath, 'utf8').replace(/\r\n/g, '\n');
-    if (new RegExp(`^\\s*${id}:\\s*\\{`, 'm').test(localizationSource))
+    if (new RegExp(`^\\s*${id}:\\s*\\{`, 'm').test(localizationSource)) {
         throw new Error(`Localization already exists for modifier: ${id}`);
-    if (!localizationSource.includes(localizationAnchor))
+    }
+    if (!localizationSource.includes(localizationAnchor)) {
         throw new Error('Could not find the modifier localization insertion point');
+    }
 
     const commandMethod = type === 'passive'
         ? ''
@@ -56,7 +61,7 @@ test('${id} has the expected modifier structure', () => {
     assert.equal(typeof modifier.GatherWantedInfo, 'function');
     assert.equal(typeof modifier.GatherInfo, 'function');
     assert.equal(typeof modifier.ProcessEvent, 'function');
-${type === 'passive' ? '' : "    assert.equal(typeof modifier.GetCommand, 'function');\n"}});
+${type === 'passive' ? '' : '    assert.equal(typeof modifier.GetCommand, \'function\');\n'}});
 `;
 
     const localizationIndex = localizationSource.indexOf(localizationAnchor);

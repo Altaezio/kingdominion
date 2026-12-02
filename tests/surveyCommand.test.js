@@ -9,14 +9,16 @@ const surveyManager = require('../source/modifiers/modifierSurvey.js');
 
 async function withOverrides(overrides, callback) {
     const originals = overrides.map(([target, key]) => [target, key, target[key]]);
-    for (const [target, key, value] of overrides)
+    for (const [target, key, value] of overrides) {
         target[key] = value;
+    }
     try {
         await callback();
     }
     finally {
-        for (const [target, key, original] of originals)
+        for (const [target, key, original] of originals) {
             target[key] = original;
+        }
     }
 }
 
@@ -61,7 +63,9 @@ test('/survey reports a missing channel without attempting to start', async () =
     await withOverrides([
         [surveyManager, 'GetCurrentSurvey', () => undefined],
         [surveyManager, 'StartSurvey', async () => startCount++],
-        [modifierManager, 'LoadModifiers', () => {}],
+        [modifierManager, 'LoadModifiers', () => {
+            /* empty */
+        }],
         [guildData, 'getSettings', () => ({ surveyChannelId: 'missing-channel' })],
     ], async () => {
         const { interaction, replies } = createInteraction({ channels: {} });
@@ -85,7 +89,9 @@ test('/survey closes an open survey and reports the number of applied modifiers'
             actions.push(args);
             return { appliedModifiers: [{}, {}] };
         }],
-        [modifierManager, 'LoadModifiers', () => {}],
+        [modifierManager, 'LoadModifiers', () => {
+            /* empty */
+        }],
         [barracks, 'LoadAllFighters', () => actions.push('load-fighters')],
         [guildData, 'getSettings', () => ({ surveyChannelId: 'fallback-channel' })],
     ], async () => {
@@ -113,7 +119,9 @@ test('/survey returns caught errors to the command interaction', async () => {
     try {
         await withOverrides([
             [surveyManager, 'GetCurrentSurvey', () => undefined],
-            [modifierManager, 'LoadModifiers', () => { throw new Error('survey load failed'); }],
+            [modifierManager, 'LoadModifiers', () => {
+                throw new Error('survey load failed');
+            }],
             [guildData, 'getSettings', () => ({})],
         ], async () => {
             const { interaction, replies } = createInteraction({ channels: {} });

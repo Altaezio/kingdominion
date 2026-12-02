@@ -4,8 +4,9 @@ module.exports = {
     GetFirstEmoji(value) {
         const segments = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value);
         for (const { segment } of segments) {
-            if (emojiPattern.test(segment))
+            if (emojiPattern.test(segment)) {
                 return segment;
+            }
         }
     },
 };

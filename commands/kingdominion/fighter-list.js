@@ -8,10 +8,10 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const { Text } = require('../../source/discord/commandLocalizations.js');
-        const userHandler = require(`../../source/fighters/userHandler.js`);
-        const barracks = require(`../../source/fighters/barracks.js`);
-        const modifierManager = require(`../../source/modifiers/modifierManager.js`);
-        const modifiers = modifierManager.GetModifiers();
+        const userHandler = require('../../source/fighters/userHandler.js');
+        const barracks = require('../../source/fighters/barracks.js');
+        // const modifierManager = require('../../source/modifiers/modifierManager.js');
+        // const modifiers = modifierManager.GetModifiers();
         const fighterHolder = barracks.GetFighterHolder();
         let fighterListText = Text(interaction, 'fighter-list', 'header');
         const fighterIds = Object.keys(fighterHolder.allFighters);

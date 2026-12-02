@@ -7,7 +7,7 @@ const tags = {
     defense: { parents: [] },
     health: { parents: ['defense'] },
     movement: { parents: [] },
-    vision: { parents: [] }
+    vision: { parents: [] },
 };
 
 function getParents(tagId) {
@@ -20,8 +20,9 @@ function getAllTags(directTags) {
 
     while (pendingTags.length > 0) {
         const tagId = pendingTags.pop();
-        if (allTags.has(tagId))
+        if (allTags.has(tagId)) {
             continue;
+        }
 
         allTags.add(tagId);
         pendingTags.push(...getParents(tagId));
@@ -31,16 +32,20 @@ function getAllTags(directTags) {
 }
 
 function validateTag(tagId, visitingTags, validatedTags) {
-    if (validatedTags.has(tagId))
+    if (validatedTags.has(tagId)) {
         return;
-    if (!tags[tagId])
+    }
+    if (!tags[tagId]) {
         throw new Error(`Unknown tag ${tagId}`);
-    if (visitingTags.has(tagId))
+    }
+    if (visitingTags.has(tagId)) {
         throw new Error(`Tag hierarchy contains a cycle involving ${tagId}`);
+    }
 
     visitingTags.add(tagId);
-    for (const parentTagId of getParents(tagId))
+    for (const parentTagId of getParents(tagId)) {
         validateTag(parentTagId, visitingTags, validatedTags);
+    }
     visitingTags.delete(tagId);
     validatedTags.add(tagId);
 }
@@ -60,13 +65,15 @@ module.exports = {
 
     ValidateTags() {
         const validatedTags = new Set();
-        for (const tagId of Object.keys(tags))
+        for (const tagId of Object.keys(tags)) {
             validateTag(tagId, new Set(), validatedTags);
+        }
     },
 
     ValidateModifier(modifier) {
         this.ValidateTags();
-        for (const tagId of modifier.tags ?? [])
+        for (const tagId of modifier.tags ?? []) {
             validateTag(tagId, new Set(), new Set());
+        }
     },
 };
